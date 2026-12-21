@@ -115,36 +115,46 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
 │   │   ├── logo.webp       # Logo complet optimisé (fond du hero + bandeau CTA)
 │   │   ├── logo-mark.webp  # Marque carrée (navbar, footer, admin, connexion)
 │   │   └── favicon.png     # Favicon dérivé du logo
-│   └── js/
+│   └── js/                 # Fichiers JS de production, obfusqués (générés par tools/build_prod.py)
+│       ├── protect.js      # Protection anti-inspection (clic droit, raccourcis, DevTools)
 │       ├── config.js       # Configuration Supabase + e-mail propriétaire (aucun mot de passe)
 │       ├── icons.js        # Icônes SVG disponibles pour les produits
 │       ├── i18n.js         # Traductions FR / EN + moteur de langue
 │       ├── store.js        # Couche de données : Supabase (local uniquement pour demo.html)
 │       ├── app.js          # Application publique
 │       └── admin.js        # Panneau d'administration
+├── src/js/                 # Sources JS lisibles (dossier local, non poussé sur GitHub)
 ├── supabase/
 │   └── setup.sql           # Installation complète Supabase (tables, RLS, Storage, seeds)
 ├── logo/                   # Image source fournie (original conservé)
 ├── tools/
-│   └── build_demo.py       # Régénère demo.html depuis index.html + assets/
+│   ├── build_prod.py       # Obfusque src/js/*.js vers assets/js/*.js
+│   ├── build_demo.py       # Régénère demo.html depuis index.html + assets/
+│   └── obfuscator.config.json # Options javascript-obfuscator
 ├── captures/               # Captures d'écran de contrôle (desktop, mobile, admin, démo)
 ├── SUPABASE.md             # Guide base partagée : état actuel, dépannage, sécurité
 └── README.md
 ```
 
-Aucune dépendance à installer, aucun framework, aucun build obligatoire. Les scripts sont
-des scripts classiques (pas de modules ES).
+Aucun framework, aucune dépendance côté visiteur : le site déployé ne contient que des
+fichiers statiques et des scripts classiques (pas de modules ES).
 
-### Régénérer `demo.html`
+### Modifier le JavaScript et régénérer les fichiers
 
-Après toute modification de `index.html`, `assets/css/*`, `assets/js/*` ou `assets/img/*` :
+Les sources lisibles sont dans **`src/js/`**. Ne modifie pas directement `assets/js/*.js`
+(fichiers obfusqués) : modifie `src/js/`, puis relance le build production (nécessite
+Node.js et `javascript-obfuscator`, outils de build uniquement) :
 
 ```bash
-python3 tools/build_demo.py
+python3 tools/build_prod.py   # src/js/*.js -> assets/js/*.js (obfusqués)
+python3 tools/build_demo.py   # régénère demo.html avec les fichiers de production
 ```
 
-Le script injecte le mode démo et le compte de démonstration **uniquement** dans
-`demo.html` généré.
+Si seuls `index.html`, `assets/css/*` ou `assets/img/*` changent, seul
+`python3 tools/build_demo.py` est nécessaire.
+
+`tools/build_demo.py` injecte le mode démo et le compte de démonstration **uniquement**
+dans `demo.html` généré.
 
 ---
 
@@ -209,9 +219,21 @@ Pages). Vérifie ensuite :
 ## 5. Sécurité : ce qui est réellement protégé (et ce qui ne peut pas l'être)
 
 **Un site statique a un code source public par nature.** HTML, CSS et JavaScript sont
-téléchargés par le navigateur de chaque visiteur : n'importe qui peut lire le code, les
-URL d'API, etc. Il est donc inutile — et dangereux de croire — de « cacher » le code ou de
-mettre un mot de passe dans le JavaScript.
+téléchargés par le navigateur de chaque visiteur : une protection anti-inspection ne peut
+que **dissuader** un curieux, jamais empêcher techniquement quelqu'un de récupérer les
+fichiers (il peut toujours utiliser `view-source:`, les outils réseau ou `curl`). La
+sécurité réelle ne repose donc jamais sur le secret du code.
+
+Protections ajoutées côté navigateur (`src/js/protect.js`, inclus dans le site et la démo) :
+
+- clic droit désactivé, raccourcis F12 / Ctrl+Maj+I,J,C,K / Ctrl+U / Ctrl+S / Ctrl+P bloqués ;
+- détection de l'ouverture des outils de développement (outils ancrés ou `debugger`) : la
+  page est vidée et remplacée par une page blanche ;
+- JavaScript de production obfusqué et minifié (`assets/js/*.js` générés depuis `src/js/`).
+
+Ces mesures n'empêchent ni la lecture du HTML, ni `view-source:`, ni un utilisateur
+déterminé ; elles rendent l'inspection ordinaire inutilisable et le code JS illisible.
+La sécurité réelle des données reste assurée par Supabase Auth + RLS ci-dessous.
 
 Ce qui a été fait dans cette refonte :
 
