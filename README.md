@@ -2,7 +2,7 @@
 
 Refonte complète du site : identité visuelle « L'Ombre » (palette nuit d'obsidienne, brume
 d'acier et éclats de sable inspirée du logo), design sombre moderne, site public bilingue
-FR/EN, panneau d'administration complet, code assaini et durci.
+FR/EN/ES/DE, panneau d'administration complet, code assaini et durci.
 
 Le site réel fonctionne **uniquement sur la base partagée Supabase** :
 
@@ -119,7 +119,7 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
 │       ├── protect.js      # Protection anti-inspection (clic droit, raccourcis, DevTools)
 │       ├── config.js       # Configuration Supabase + e-mail propriétaire (aucun mot de passe)
 │       ├── icons.js        # Icônes SVG disponibles pour les produits
-│       ├── i18n.js         # Traductions FR / EN + moteur de langue
+│       ├── i18n.js         # Traductions FR / EN / ES / DE + moteur de langue
 │       ├── store.js        # Couche de données : Supabase (local uniquement pour demo.html)
 │       ├── app.js          # Application publique
 │       └── admin.js        # Panneau d'administration
