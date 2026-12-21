@@ -102,6 +102,7 @@ alter table public.site_settings add column if not exists stat_delivery integer 
 alter table public.site_settings add column if not exists stat_uptime numeric(5, 1) not null default 99.9;
 
 alter table public.staff_members add column if not exists email text;
+alter table public.staff_members add column if not exists created_at timestamptz not null default now();
 
 -- Date de mise à jour automatique des réglages
 create or replace function public.touch_updated_at()
@@ -367,35 +368,29 @@ $$;
 do $$
 begin
   if not exists (select 1 from public.products) then
-    insert into public.products (id, name, description, price, category, in_stock, badge, icon, image, created_at) values
-      (1,  'Netflix Premium 4K',        'Accès UHD 4 écrans simultanés, sans publicité, avec ton propre profil et un code PIN privé.',             5.99,  'streaming', true,  'new',   'play',       null, now() - interval '1 day'),
-      (2,  'Spotify Premium (1 mois)',  'Musique sans publicité, écoute hors connexion et qualité audio très haute sur tous tes appareils.',       3.49,  'streaming', true,  'promo', 'music',      null, now() - interval '2 days'),
-      (3,  'YouTube Premium',           'Vidéos sans publicité, lecture en arrière-plan et accès complet à YouTube Music.',                        4.99,  'streaming', true,  null,    'tv',         null, now() - interval '3 days'),
-      (4,  'VPN Secure+ (1 an)',        'Navigation chiffrée sur 5 appareils, serveurs rapides dans plus de 60 pays, sans journalisation.',         24.99, 'vpn',       true,  'promo', 'shield',     null, now() - interval '4 days'),
-      (5,  'Template Dashboard Pro',    'Pack de composants UI premium pour créer des tableaux de bord modernes et responsives.',                   12.99, 'software',  true,  'new',   'chart',      null, now() - interval '5 days'),
-      (6,  'Pack Presets Lightroom',    '40 presets professionnels pour sublimer tes photos en un clic, compatibles mobile et desktop.',             6.50,  'software',  true,  null,    'camera',     null, now() - interval '6 days'),
-      (7,  'Formation Motion Design',   'Cours vidéo complet, de débutant à avancé, avec fichiers sources et projets guidés.',                      34.99, 'software',  true,  'new',   'graduation', null, now() - interval '7 days'),
-      (8,  'Espace Cloud Pro 500 Go',   'Compte de stockage cloud sécurisé avec synchronisation multi-appareils et partage de fichiers.',           15.00, 'accounts',  true,  null,    'cloud',      null, now() - interval '8 days'),
-      (9,  'Canva Pro (1 an)',          'Tous les templates premium, le retrait de fond magique et 1 To de stockage en ligne.',                     19.99, 'accounts',  true,  'promo', 'sparkles',   null, now() - interval '9 days'),
-      (10, 'ChatGPT Plus',              'Accès au modèle le plus avancé, réponses prioritaires et génération d’images incluse.',                    17.99, 'accounts',  true,  'new',   'rocket',     null, now() - interval '10 days'),
-      (11, 'Kit Icônes Vectorielles',   'Plus de 2000 icônes SVG modifiables, prêtes à l’emploi pour tes projets web et applications.',              9.00,  'software',  false, null,    'shapes',     null, now() - interval '11 days'),
-      (12, 'Abonnement IPTV 4K',        'Plus de 12 000 chaînes en direct et un large catalogue de films et séries à la demande.',                   8.99,  'streaming', true,  null,    'monitor',    null, now() - interval '12 days');
-
-    perform setval(pg_get_serial_sequence('public.products', 'id'),
-                   coalesce((select max(id) from public.products), 1), true);
+    insert into public.products (name, description, price, category, in_stock, badge, icon, image, created_at) values
+      ('Netflix Premium 4K',        'Accès UHD 4 écrans simultanés, sans publicité, avec ton propre profil et un code PIN privé.',             5.99,  'streaming', true,  'new',   'play',       null, now() - interval '1 day'),
+      ('Spotify Premium (1 mois)',  'Musique sans publicité, écoute hors connexion et qualité audio très haute sur tous tes appareils.',       3.49,  'streaming', true,  'promo', 'music',      null, now() - interval '2 days'),
+      ('YouTube Premium',           'Vidéos sans publicité, lecture en arrière-plan et accès complet à YouTube Music.',                        4.99,  'streaming', true,  null,    'tv',         null, now() - interval '3 days'),
+      ('VPN Secure+ (1 an)',        'Navigation chiffrée sur 5 appareils, serveurs rapides dans plus de 60 pays, sans journalisation.',         24.99, 'vpn',       true,  'promo', 'shield',     null, now() - interval '4 days'),
+      ('Template Dashboard Pro',    'Pack de composants UI premium pour créer des tableaux de bord modernes et responsives.',                   12.99, 'software',  true,  'new',   'chart',      null, now() - interval '5 days'),
+      ('Pack Presets Lightroom',    '40 presets professionnels pour sublimer tes photos en un clic, compatibles mobile et desktop.',             6.50,  'software',  true,  null,    'camera',     null, now() - interval '6 days'),
+      ('Formation Motion Design',   'Cours vidéo complet, de débutant à avancé, avec fichiers sources et projets guidés.',                      34.99, 'software',  true,  'new',   'graduation', null, now() - interval '7 days'),
+      ('Espace Cloud Pro 500 Go',   'Compte de stockage cloud sécurisé avec synchronisation multi-appareils et partage de fichiers.',           15.00, 'accounts',  true,  null,    'cloud',      null, now() - interval '8 days'),
+      ('Canva Pro (1 an)',          'Tous les templates premium, le retrait de fond magique et 1 To de stockage en ligne.',                     19.99, 'accounts',  true,  'promo', 'sparkles',   null, now() - interval '9 days'),
+      ('ChatGPT Plus',              'Accès au modèle le plus avancé, réponses prioritaires et génération d’images incluse.',                    17.99, 'accounts',  true,  'new',   'rocket',     null, now() - interval '10 days'),
+      ('Kit Icônes Vectorielles',   'Plus de 2000 icônes SVG modifiables, prêtes à l’emploi pour tes projets web et applications.',              9.00,  'software',  false, null,    'shapes',     null, now() - interval '11 days'),
+      ('Abonnement IPTV 4K',        'Plus de 12 000 chaînes en direct et un large catalogue de films et séries à la demande.',                   8.99,  'streaming', true,  null,    'monitor',    null, now() - interval '12 days');
   end if;
 
   if not exists (select 1 from public.reviews) then
-    insert into public.reviews (id, author, role, rating, text, published, created_at) values
-      (1, 'Lucas M.',  'Client fidèle',        5, 'Commande passée à 22h, accès Netflix reçu en moins de 10 minutes. Sérieux et rapide, je recommande !',               true, now() - interval '2 days'),
-      (2, 'Emma R.',   'Cliente depuis 1 an',   5, 'Toujours au top : des prix imbattables et un support très réactif sur Discord dès qu’on a une question.',            true, now() - interval '5 days'),
-      (3, 'Yanis B.',  'Gamer',                 4, 'Très bon service. La livraison a pris un peu plus de temps que prévu mais l’équipe m’a tenu informé à chaque étape.', true, now() - interval '8 days'),
-      (4, 'Chloé D.',  'Étudiante',             5, 'J’ai pris la licence VPN et Canva Pro : tout fonctionne parfaitement, pour bien moins cher qu’ailleurs.',            true, now() - interval '12 days'),
-      (5, 'Mehdi K.',  'Client vérifié',        5, 'Explications claires, paiement simple via ticket, aucun souci. Je repasserai commande les yeux fermés.',              true, now() - interval '16 days'),
-      (6, 'Sarah L.',  'Photographe',           5, 'Les presets Lightroom sont superbes et le pack a été livré instantanément. Merci pour le sérieux !',                 true, now() - interval '21 days');
-
-    perform setval(pg_get_serial_sequence('public.reviews', 'id'),
-                   coalesce((select max(id) from public.reviews), 1), true);
+    insert into public.reviews (author, role, rating, text, published, created_at) values
+      ('Lucas M.',  'Client fidèle',        5, 'Commande passée à 22h, accès Netflix reçu en moins de 10 minutes. Sérieux et rapide, je recommande !',               true, now() - interval '2 days'),
+      ('Emma R.',   'Cliente depuis 1 an',   5, 'Toujours au top : des prix imbattables et un support très réactif sur Discord dès qu’on a une question.',            true, now() - interval '5 days'),
+      ('Yanis B.',  'Gamer',                 4, 'Très bon service. La livraison a pris un peu plus de temps que prévu mais l’équipe m’a tenu informé à chaque étape.', true, now() - interval '8 days'),
+      ('Chloé D.',  'Étudiante',             5, 'J’ai pris la licence VPN et Canva Pro : tout fonctionne parfaitement, pour bien moins cher qu’ailleurs.',            true, now() - interval '12 days'),
+      ('Mehdi K.',  'Client vérifié',        5, 'Explications claires, paiement simple via ticket, aucun souci. Je repasserai commande les yeux fermés.',              true, now() - interval '16 days'),
+      ('Sarah L.',  'Photographe',           5, 'Les presets Lightroom sont superbes et le pack a été livré instantanément. Merci pour le sérieux !',                 true, now() - interval '21 days');
   end if;
 end;
 $$;
