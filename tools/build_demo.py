@@ -32,6 +32,7 @@ STYLESHEETS = [
 ]
 
 SCRIPTS = [
+    "assets/js/protect.js",
     "assets/js/config.js",
     "assets/js/icons.js",
     "assets/js/i18n.js",
