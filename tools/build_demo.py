@@ -86,6 +86,26 @@ def build() -> str:
         if count != 1:
             sys.exit(f"[build_demo] Balise <script> introuvable pour {rel}")
 
+    # 2 bis) La démo autonome est le SEUL mode local volontaire (hors ligne).
+    # Le mot de passe de démonstration n'est injecté que dans demo.html, jamais
+    # dans les fichiers source du site réel.
+    marker = "/* ===== assets/js/config.js ===== */"
+    if marker not in html:
+        sys.exit("[build_demo] Bloc config.js introuvable pour activer le mode démo.")
+    html = html.replace(
+        marker,
+        "window.LOMBRE_DEMO_MODE = true;\n" + marker,
+        1,
+    )
+    # Injecte le compte démo juste après le script inline de config.js.
+    config_marker = "/* ===== assets/js/config.js ===== */"
+    config_end = html.find("</script>", html.find(config_marker))
+    if config_end == -1:
+        sys.exit("[build_demo] Fin du bloc config.js introuvable.")
+    # Le compte démo doit être défini après l'affectation de LOMBRE_CONFIG.
+    insert_at = config_end
+    html = html[:insert_at] + "window.LOMBRE_CONFIG.demoAdmin = { email: \"bilelderradjipellegrin@gmail.com\", password: \"Chi@2011_\" };\n" + html[insert_at:]
+
     # 3) Images : logo, marque et favicon en base64 (data URI) pour rester autonome.
     img_pattern = re.compile(r'((?:src|href)=")(assets/img/[^"]+)(")')
 
