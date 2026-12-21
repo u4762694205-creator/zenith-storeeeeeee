@@ -1,10 +1,8 @@
 # L'Ombre — Boutique de comptes premium & services numériques
 
 Refonte complète du site : identité visuelle « L'Ombre » (palette nuit d'obsidienne, brume
-d'acier et éclats de sable inspirée du logo), design sombre luxe **V2 « Édition Or &
-Obsidienne »** (scène 3D joaillière, constellation animée, cartes en verre inclinables,
-reflets dorés), site public multilingue FR/EN/ES/DE, panneau d'administration complet, code
-assaini et durci.
+d'acier et éclats de sable inspirée du logo), design sombre moderne, site public bilingue
+FR/EN/ES/DE, panneau d'administration complet, code assaini et durci.
 
 Le site réel fonctionne **uniquement sur la base partagée Supabase** :
 
@@ -63,19 +61,14 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
 ## 2. Fonctionnalités
 
 ### Site public
-- Hero V2 « Édition Or & Obsidienne » : scène 3D joaillière (médaillon, anneaux orbitaux,
-  étincelles), constellation animée en canvas, parallaxe au pointeur, carte produit à la une
-  et statistiques animées au défilement.
-- Effets luxe : barre de progression de lecture, cartes produits / avantages / avis en verre
-  fumé avec inclinaison 3D et reflet suivant le curseur, bandeau CTA à anneaux lumineux.
+- Hero animé avec carte produit à la une, statistiques animées au défilement.
 - Catalogue dynamique : filtres par catégorie (avec compteurs), recherche instantanée,
   état vide avec réinitialisation, badges « Nouveau / Promo », disponibilité en stock.
 - Aperçu produit rapide (modale) avec bouton de commande Discord.
 - Avis clients : moyenne calculée, étoiles, avis publiés uniquement (les avis masqués
   depuis l'admin disparaissent du site).
 - FAQ en accordéon, bandeau CTA, footer, boutons flottants Discord et retour en haut.
-- Multilingue **Français / Anglais / Espagnol / Allemand** (menus déroulants + menu mobile,
-  choix mémorisé, formats de dates et de prix adaptés à chaque langue).
+- Bilingue **Français / Anglais** (menus déroulants + menu mobile, choix mémorisé).
 - Compte client : inscription, connexion, déconnexion, modale « Mon compte »
   (en production : Supabase Auth, e-mail de confirmation et fournisseurs Google / Discord).
 - Documents légaux (mentions, confidentialité) dans une modale.
