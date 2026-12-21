@@ -227,8 +227,9 @@ sécurité réelle ne repose donc jamais sur le secret du code.
 Protections ajoutées côté navigateur (`src/js/protect.js`, inclus dans le site et la démo) :
 
 - clic droit désactivé, raccourcis F12 / Ctrl+Maj+I,J,C,K / Ctrl+U / Ctrl+S / Ctrl+P bloqués ;
-- détection de l'ouverture des outils de développement (outils ancrés ou `debugger`) : la
-  page est vidée et remplacée par une page blanche ;
+- détection de l'ouverture des outils de développement (outils ancrés ou console) : la
+  page est vidée et remplacée par une page blanche (`about:blank`), sans `debugger` pour
+  ne pas ouvrir l'onglet Sources ;
 - JavaScript de production obfusqué et minifié (`assets/js/*.js` générés depuis `src/js/`).
 
 Ces mesures n'empêchent ni la lecture du HTML, ni `view-source:`, ni un utilisateur
