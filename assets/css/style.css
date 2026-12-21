@@ -258,8 +258,8 @@ label.btn { cursor: pointer; }
   background: color-mix(in srgb, var(--amber) 10%, transparent);
 }
 .nav-admin:hover { color: var(--amber-c); border-color: color-mix(in srgb, var(--amber) 62%, transparent); background: color-mix(in srgb, var(--amber) 18%, transparent); }
-.mobile-lang { display: flex; gap: 8px; }
-.mobile-lang .lang-option { justify-content: center; border: 1px solid var(--border); background: rgba(255, 255, 255, .03); padding: 10px 14px; }
+.mobile-lang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mobile-lang .lang-option { justify-content: center; width: auto; border: 1px solid var(--border); background: rgba(255, 255, 255, .03); padding: 10px 14px; }
 
 .burger {
   display: none; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
