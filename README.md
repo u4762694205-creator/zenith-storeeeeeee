@@ -4,34 +4,34 @@ Refonte complète du site : identité visuelle « L'Ombre » (palette nuit d'obs
 d'acier et éclats de sable inspirée du logo), design sombre moderne, site public bilingue
 FR/EN, panneau d'administration complet, code assaini et durci.
 
-Le site fonctionne dans **deux modes** :
+Le site réel fonctionne **uniquement sur la base partagée Supabase** :
 
-- **En ligne / partagé (Supabase)** : dès que le site est hébergé en `https://`, les
-  produits, avis et réglages sont stockés dans la base Supabase du projet. Une modification
-  faite dans l'admin est visible par **tous les visiteurs, sur tous les navigateurs**.
-  Le projet est déjà renseigné dans `assets/js/config.js` ; il reste à exécuter
-  `supabase/setup.sql` et à créer le compte admin (guide : **[SUPABASE.md](SUPABASE.md)**).
-- **Démo locale** : ouvert en double-clic (`file://`), `index.html` ou `demo.html` reste
-  volontairement en local pour fonctionner hors ligne. Les données sont alors stockées
-  dans le navigateur (`localStorage`) et **ne sont pas partagées** entre Chrome, Firefox,
-  etc. Un bandeau le rappelle dans l'admin (« Local · ce navigateur »).
+- **Produits, avis et réglages** sont stockés dans la base Supabase du projet. Une
+  modification faite dans l'admin est visible par **tous les visiteurs, sur tous les
+  navigateurs et appareils**, sans rechargement manuel (temps réel).
+- **Aucun repli local** : le site n'enregistre jamais les modifications de l'admin dans le
+  `localStorage`. Si Supabase est injoignable (hors ligne, projet en pause, script SQL non
+  exécuté), un écran « Boutique momentanément indisponible » s'affiche et rien n'est écrit
+  dans le navigateur.
+- Seul **`demo.html`** (démo autonome hors ligne, générée par `tools/build_demo.py`) utilise
+  volontairement le stockage local du navigateur. Il n'est pas relié à la boutique en ligne.
+
+Le projet Supabase est déjà renseigné dans `assets/js/config.js` et la base a été installée
+avec `supabase/setup.sql` (guide : **[SUPABASE.md](SUPABASE.md)**).
 
 > **Mes modifications ne sont pas visibles sur Firefox / sur un autre appareil ?**
-> C'est le symptôme du mode local : chaque navigateur a sa propre copie. Suis
-> **[SUPABASE.md](SUPABASE.md)** pour activer la base partagée.
+> Vérifie que tu es bien sur la version déployée du site (celle qui contient le
+> `supabaseUrl` dans `assets/js/config.js`) et que tu as rechargé la page. Le badge de
+> l'admin doit afficher **« En ligne · partagé »**.
 
 ---
 
-## 1. Tester tout de suite (sans hébergement)
+## 1. Fichiers et accès
 
 | Fichier | Usage |
 | --- | --- |
-| `demo.html` | **Version autonome** : un seul fichier, CSS + JS + images (logo) inclus. Double-clique dessus, il s'ouvre dans le navigateur et tout fonctionne (mode local). |
-| `index.html` | Version « source » du site (utilise le dossier `assets/`). Ouvert en double-clic il reste en mode local ; hébergé en `https://`, il utilise Supabase. |
-
-En mode démo local, **toutes les données (produits, avis, réglages, comptes) sont
-stockées dans le navigateur** (`localStorage`) : les modifications sont persistantes sur
-cet appareil et ne partent vers aucun serveur.
+| `index.html` | **Site réel** (utilise le dossier `assets/`). Il utilise Supabase partout, qu'il soit hébergé en `https://` ou ouvert en double-clic. Aucun stockage local. |
+| `demo.html` | **Démo autonome hors ligne** : un seul fichier, CSS + JS + images inclus. Double-clique dessus : il fonctionne sans serveur, avec des données stockées dans le navigateur (`localStorage`). |
 
 ### Accès administrateur
 
@@ -39,10 +39,11 @@ Aucun bouton ni écran d'administration n'est visible pour les visiteurs. L'acc�
 uniquement depuis le bouton **Connexion** en haut à droite, avec le compte propriétaire
 `bilelderradjipellegrin@gmail.com` :
 
-- **En ligne (Supabase)** : le mot de passe est celui du compte créé dans
-  **Authentication > Users** (voir [SUPABASE.md](SUPABASE.md)).
-- **En local (double-clic ou `demo.html`)** : le mot de passe de démonstration est
-  `Chi@2011_` (visible dans `assets/js/config.js`).
+- **Site réel (Supabase)** : adresse `bilelderradjipellegrin@gmail.com` et mot de passe
+  `Chi@2011_` (compte Supabase Auth, voir [SUPABASE.md](SUPABASE.md)). Tu peux le changer
+  à tout moment depuis **Admin > Sécurité & données**.
+- **Démo autonome (`demo.html` uniquement)** : mêmes identifiants de démonstration
+  (`Chi@2011_`, injecté uniquement dans `demo.html`, pas dans `assets/js/config.js`).
 
 1. Connecte-toi via **Connexion** en haut à droite.
 2. Une fois connecté, un bouton **Admin** apparaît dans la barre de navigation (et
@@ -51,11 +52,9 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
 3. En te déconnectant (panneau admin ou « Mon compte »), le bouton **Admin** disparaît.
    Sans cette session, `#admin` reste sans effet.
 
-> En mode local, les identifiants de démo sont publics et les données vivent dans le
-> navigateur : ce n'est pas une sécurité réelle. En mode partagé, Supabase Auth identifie
-> le compte et la RLS n'autorise les écritures qu'aux membres de la table
-> `staff_members`. Le mot de passe de démo `Chi@2011_` ne sert alors plus à se connecter
-> au site en ligne.
+> Sur le site réel, Supabase Auth identifie le compte et la RLS n'autorise les écritures
+> qu'aux membres de la table `staff_members`. Le code source du site ne contient aucun
+> mot de passe administrateur.
 
 ---
 
@@ -86,7 +85,8 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
   ajout / modification / suppression (avec confirmation), tiroir d'édition :
   nom, description, prix, catégorie, badge, disponibilité, visuel (import d'image
   JPG/PNG/WebP/GIF 5 Mo max, recadrage/compression automatique ou URL) et choix parmi
-  18 icônes vectorielles.
+  18 icônes vectorielles. Les images sont stockées dans le bucket Supabase
+  `product-images`.
 - **Avis clients** : ajout, modification, suppression, publication / masquage,
   note 1 à 5 étoiles.
 - **Apparence** : 4 palettes prêtes à l'emploi (Ombre, Givre, Braise, Aurore), 4 couleurs
@@ -94,9 +94,9 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
   automatique. La palette par défaut « Ombre » reprend les teintes du logo : acier
   `#7fa2c4`, brume `#c3d4e1`, sable `#d2a979`, fond nuit `#070a0f`.
 - **Réglages généraux** : nom du site, lien Discord (validé), textes du hero, statistiques.
-- **Sécurité & données** : changement de mot de passe admin, export JSON, import JSON
-  (avec confirmation), réinitialisation des données de démo (désactivée en production),
-  rappels de bonnes pratiques.
+- **Sécurité & données** : changement de mot de passe admin (via Supabase Auth), export
+  JSON, import JSON (avec confirmation), copie des anciennes données locales vers la base
+  en ligne, rappels de bonnes pratiques.
 - Interface responsive (sidebar coulissante sur mobile et tablette).
 
 ---
@@ -106,7 +106,7 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
 ```
 .
 ├── index.html              # Page unique (site + modales + admin)
-├── demo.html               # Version autonome générée (CSS + JS intégrés)
+├── demo.html               # Démo autonome hors ligne générée (CSS + JS intégrés)
 ├── assets/
 │   ├── css/
 │   │   ├── style.css       # Design du site public + modales
@@ -116,10 +116,10 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
 │   │   ├── logo-mark.webp  # Marque carrée (navbar, footer, admin, connexion)
 │   │   └── favicon.png     # Favicon dérivé du logo
 │   └── js/
-│       ├── config.js       # Configuration Supabase + compte admin démo
+│       ├── config.js       # Configuration Supabase + e-mail propriétaire (aucun mot de passe)
 │       ├── icons.js        # Icônes SVG disponibles pour les produits
 │       ├── i18n.js         # Traductions FR / EN + moteur de langue
-│       ├── store.js        # Couche de données : localStorage ou Supabase
+│       ├── store.js        # Couche de données : Supabase (local uniquement pour demo.html)
 │       ├── app.js          # Application publique
 │       └── admin.js        # Panneau d'administration
 ├── supabase/
@@ -128,12 +128,12 @@ uniquement depuis le bouton **Connexion** en haut à droite, avec le compte prop
 ├── tools/
 │   └── build_demo.py       # Régénère demo.html depuis index.html + assets/
 ├── captures/               # Captures d'écran de contrôle (desktop, mobile, admin, démo)
-├── SUPABASE.md             # Guide pas à pas : activer la base partagée (global)
+├── SUPABASE.md             # Guide base partagée : état actuel, dépannage, sécurité
 └── README.md
 ```
 
 Aucune dépendance à installer, aucun framework, aucun build obligatoire. Les scripts sont
-des scripts classiques (pas de modules ES) pour fonctionner aussi en `file://`.
+des scripts classiques (pas de modules ES).
 
 ### Régénérer `demo.html`
 
@@ -143,39 +143,45 @@ Après toute modification de `index.html`, `assets/css/*`, `assets/js/*` ou `ass
 python3 tools/build_demo.py
 ```
 
+Le script injecte le mode démo et le compte de démonstration **uniquement** dans
+`demo.html` généré.
+
 ---
 
-## 4. Activer la base partagée (Supabase)
+## 4. Base partagée (Supabase)
 
-Le projet Supabase est déjà renseigné dans `assets/js/config.js` (URL + clé publishable).
-Le guide pas à pas est dans **[SUPABASE.md](SUPABASE.md)**. En résumé :
+Le projet Supabase est déjà renseigné dans `assets/js/config.js` (URL + clé publishable)
+et la base est déjà installée. Le guide complet et l'état actuel sont dans
+**[SUPABASE.md](SUPABASE.md)**. En résumé :
 
-### 4.1 Créer le compte administrateur
+### 4.1 Compte administrateur
 
-1. Dans **Authentication > Users**, clique sur **Add user** et crée
-   `bilelderradjipellegrin@gmail.com` avec un mot de passe solide et **Auto Confirm User**.
-2. Le script SQL ajoute ensuite ce compte à `staff_members` automatiquement via son e-mail
-   (aucun UID à copier).
+Le compte `bilelderradjipellegrin@gmail.com` existe dans **Authentication > Users** et son
+UID figure dans `staff_members`. Son mot de passe est géré par Supabase Auth : il se change
+depuis l'admin (**Sécurité & données**) ou depuis le tableau de bord Supabase.
 
-### 4.2 Exécuter le script SQL
+### 4.2 Script SQL
 
-1. Ouvre **SQL Editor**, colle tout le contenu de `supabase/setup.sql` et clique sur **Run**.
-2. Le script est idempotent : il crée les tables `products`, `reviews`, `site_settings`,
-   `staff_members`, remet la RLS à plat (lecture publique, écriture réservée au staff),
-   crée le bucket public `product-images` (5 Mo max, images uniquement), active le temps
-   réel, insère les données de départ si les tables sont vides et migre les anciens
-   réglages « Zenith Store » vers « L'Ombre ».
-3. Le message final doit indiquer
-   `OK : bilelderradjipellegrin@gmail.com est administrateur (staff_members).`
+Le script `supabase/setup.sql` est **idempotent** et a déjà été exécuté. Il peut être
+relancé sans casser les données. Il crée les tables `products`, `reviews`, `site_settings`,
+`staff_members`, remet la RLS à plat (lecture publique, écriture réservée au staff), crée
+le bucket public `product-images` (5 Mo max, images uniquement), active le temps réel,
+insère les données de départ si les tables sont vides et migre les anciens réglages
+« Zenith Store » vers « L'Ombre ».
 
 ### 4.3 Déployer et vérifier
 
-Dépose `index.html` + `assets/` sur Netlify, Vercel, Cloudflare Pages, GitHub Pages ou un
-hébergement mutualisé, puis ouvre le site en `https://` (pas en double-clic) :
+Le site est hébergé sur GitHub Pages :
+<https://u4762694205-creator.github.io/zenith-storeeeeeee/>
 
-1. Connecte-toi via **Connexion** avec le compte Supabase créé à l'étape 4.1.
-2. Ouvre **Admin** : le badge doit afficher **« En ligne · partagé »**.
-3. Ajoute un produit, puis vérifie-le dans un autre navigateur ou en navigation privée.
+Pour mettre à jour le site, dépose `index.html`, `demo.html`, `assets/`, `SUPABASE.md`,
+`README.md`, `supabase/setup.sql` et `tools/` sur l'hébergement (ou pousse-les sur GitHub
+Pages). Vérifie ensuite :
+
+1. Ouvre l'URL en `https://`.
+2. Connecte-toi via **Connexion** avec le compte Supabase administrateur.
+3. Ouvre **Admin** : le badge doit afficher **« En ligne · partagé »**.
+4. Ajoute un produit, puis vérifie-le dans un autre navigateur ou en navigation privée.
 
 > La clé « publishable / anon » est **conçue pour être publique**. Ce qui protège tes
 > données, ce sont les règles RLS et Supabase Auth — jamais cette clé. La clé
@@ -183,7 +189,7 @@ hébergement mutualisé, puis ouvre le site en `https://` (pas en double-clic) :
 
 ### 4.4 Réglages Supabase recommandés
 
-- **Authentication > URL Configuration** : renseigne l'URL de ton site dans *Site URL* et
+- **Authentication > URL Configuration** : renseigne l'URL du site dans *Site URL* et
   *Redirect URLs*.
 - **Authentication > Providers** : active Google et/ou Discord si tu veux les boutons
   correspondants (sinon ils renvoient une erreur explicite).
@@ -204,17 +210,18 @@ hébergement mutualisé, puis ouvre le site en `https://` (pas en double-clic) :
 
 **Un site statique a un code source public par nature.** HTML, CSS et JavaScript sont
 téléchargés par le navigateur de chaque visiteur : n'importe qui peut lire le code, les
-identifiants de démo, les URL d'API, etc. Il est donc inutile — et dangereux de croire —
-de « cacher » le code ou de mettre un mot de passe dans le JavaScript.
+URL d'API, etc. Il est donc inutile — et dangereux de croire — de « cacher » le code ou de
+mettre un mot de passe dans le JavaScript.
 
 Ce qui a été fait dans cette refonte :
 
-- **Aucun secret serveur dans le code** : pas de clé `service_role`. Les identifiants
-  présents dans `assets/js/config.js` sont ceux du mode démo local (publics par nature :
-  masquer le bouton Admin dans l'interface cache l'accès aux visiteurs, mais ne protège
-  pas le code). En production, la clé `publishable` est elle aussi publique par conception
-  et seule la RLS protège les données. Le mot de passe `Chi@2011_` de `config.js` n'est
-  utilisé qu'en mode local : en mode Supabase, seul le mot de passe du compte Auth fait foi.
+- **Aucun secret serveur dans le code** : pas de clé `service_role`, aucun mot de passe
+  administrateur dans les fichiers du site. `assets/js/config.js` ne contient que l'URL du
+  projet, la clé `publishable` (publique par conception) et l'e-mail propriétaire.
+  Le compte administrateur en ligne utilise actuellement le mot de passe `Chi@2011_`
+  (celui demandé pour le panneau), qui figure aussi dans `demo.html` : comme il n'est pas
+  secret, change-le depuis **Admin > Sécurité & données** si tu veux restreindre l'accès.
+  Le mot de passe de `demo.html` n'est pas injecté dans `assets/js/config.js`.
 - **Sécurité côté serveur (Supabase)** : toute écriture (produits, avis, réglages, images)
   est refusée par défaut par la RLS et n'est autorisée qu'aux utilisateurs connectés dont
   l'UID figure dans `staff_members`, via la fonction `public.is_staff()` (SECURITY DEFINER,
@@ -227,7 +234,7 @@ Ce qui a été fait dans cette refonte :
   `frame-src 'none'`, `base-uri 'self'`, `form-action 'self'`), `referrer` restrictif,
   liens externes en `rel="noopener noreferrer"`.
 - **Upload d'images contrôlé** : types MIME autorisés, 5 Mo maximum, redimensionnement
-  côté navigateur en mode démo, limites et politiques staff côté Storage en production.
+  côté navigateur, limites et politiques staff côté Storage en production.
 - **Accès admin** : session vérifiée à chaque ouverture du panneau, aucun point d'entrée
   visible sans être connecté en administrateur, déconnexion explicite. En production,
   Supabase Auth applique ses propres limites de tentatives de connexion.
@@ -235,9 +242,9 @@ Ce qui a été fait dans cette refonte :
 Ce qui reste hors de portée d'un site statique :
 
 - Le code front-end reste lisible (c'est normal et inévitable).
-- En **mode démo local**, les données et le mot de passe admin vivent dans le navigateur :
-  quiconque utilise ce navigateur peut les lire ou les modifier. Ce mode sert à tester,
-  pas à protéger un chiffre d'affaires.
+- Dans la **démo autonome hors ligne** (`demo.html`), les données et le mot de passe de
+  démonstration vivent dans le navigateur : quiconque utilise ce navigateur peut les lire
+  ou les modifier. Cette démo ne doit pas être utilisée pour de vraies données clients.
 - Les vrais secrets (clé `service_role`, accès à la base, sauvegardes) doivent rester dans
   Supabase et n'être manipulés que depuis le tableau de bord Supabase ou un serveur.
 
@@ -252,14 +259,15 @@ sauvegarde régulièrement ta base (ou utilise l'export JSON depuis l'admin).
 Dans **Admin > Sécurité & données** :
 
 - **Exporter** télécharge un fichier `lombre-sauvegarde-AAAA-MM-JJ.json` contenant
-  produits, avis et réglages.
-- **Importer** relit un fichier de sauvegarde (3 Mo max) après confirmation : en mode démo
-  il remplace les données locales, en production il ajoute les produits/avis et met à jour
-  les réglages.
-- **Publier ce navigateur vers le cloud** (visible en mode Supabase quand des données
-  locales existent) : copie les produits, avis et réglages de ce navigateur vers Supabase,
-  sans créer de doublons. Utile pour récupérer ce qui avait été saisi en mode local.
-- **Réinitialiser** restaure les données de démonstration (mode démo uniquement).
+  produits, avis et réglages (lus depuis Supabase).
+- **Importer** relit un fichier de sauvegarde (3 Mo max) après confirmation : en production
+  il ajoute les produits/avis et met à jour les réglages dans Supabase.
+- **Copier les anciennes données locales** (visible quand Supabase est actif et que ce
+  navigateur contient d'anciennes données d'avant la base partagée) : copie les produits,
+  avis et réglages de ce navigateur vers Supabase, sans créer de doublons. Sert uniquement
+  à récupérer une ancienne saisie locale.
+- **Réinitialiser** est désactivé sur la base partagée (l'action n'existe qu'en mode démo
+  hors ligne).
 
 ---
 
@@ -284,9 +292,9 @@ Dans **Admin > Sécurité & données** :
 ## 8. Compatibilité
 
 - Navigateurs modernes (Chrome, Edge, Firefox, Safari récents).
-- En `file://` (double-clic), le site reste volontairement en mode local (`demo.html` et
-  `index.html` fonctionnent hors ligne).
-- En `https://`, le site utilise Supabase : chargement de `@supabase/supabase-js@2` depuis
-  jsDelivr, puis vérification que les tables `products`, `reviews` et `site_settings` sont
-  accessibles. En cas d'échec (hors ligne, projet en pause, script SQL non exécuté), il
-  bascule automatiquement en mode local et l'admin affiche la raison dans son bandeau.
+- Le site réel (`index.html`) utilise **toujours** Supabase, y compris en double-clic :
+  chargement de `@supabase/supabase-js@2` depuis jsDelivr, puis vérification que les tables
+  `products`, `reviews` et `site_settings` sont accessibles. En cas d'échec (hors ligne,
+  projet en pause, script SQL non exécuté), l'écran « Boutique momentanément indisponible »
+  s'affiche et aucune modification n'est enregistrée dans le navigateur.
+- `demo.html` fonctionne hors ligne en double-clic (stockage local uniquement).

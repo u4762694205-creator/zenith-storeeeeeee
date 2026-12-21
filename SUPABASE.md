@@ -1,98 +1,102 @@
-# Activer le partage global (Supabase)
+# Base partagée Supabase — guide et état actuel
 
-## Pourquoi mes modifications ne sont pas visibles partout ?
+## Comment fonctionne le site en ligne
 
-Quand le site est ouvert **en double-clic** (`file://`) ou quand Supabase n'est pas
-encore installé, il fonctionne en **mode local** : les produits, les avis et les réglages
-sont enregistrés dans le `localStorage` du navigateur.
+Le site réel (`index.html`, hébergé ou ouvert en double-clic) utilise **uniquement**
+Supabase pour les données :
 
-Conséquence : ce que tu ajoutes dans Chrome n'existe que dans Chrome. Firefox, ton
-téléphone ou un autre visiteur voient une autre copie des données (celle de leur propre
-navigateur). C'est pour cela que « ça marche sur Google mais il n'y a plus rien sur
-Firefox ».
+- les produits, les avis et les réglages sont stockés dans la base Postgres du projet ;
+- chaque modification faite dans l'admin est enregistrée côté serveur et devient visible
+  par **tous les visiteurs**, sur tous les navigateurs et appareils (temps réel activé) ;
+- **il n'existe plus de mode local ni de repli `localStorage`** : si Supabase est
+  injoignable, la boutique affiche l'écran « Boutique momentanément indisponible » et
+  aucune modification n'est écrite dans le navigateur.
 
-Pour que **tout le monde voie la même boutique**, les données doivent être stockées dans
-une base de données commune : c'est le rôle de **Supabase**. Le projet est déjà renseigné
-dans `assets/js/config.js` ; il reste 2 opérations à faire une seule fois dans le tableau
-de bord Supabase.
+Seul **`demo.html`** (démo autonome hors ligne) utilise volontairement le stockage local.
+Ce fichier est séparé du site réel et n'est pas relié à la base en ligne.
 
-> Le bandeau dans l'admin indique en permanence le mode actif :
-> - **« Local · ce navigateur »** = modifications visibles uniquement sur cet appareil.
-> - **« En ligne · partagé »** = modifications visibles par tous les visiteurs.
+> Badge dans l'admin : **« En ligne · partagé »** (base Supabase active).
 
 ---
 
-## Étape 1 — Créer le compte administrateur
+## État actuel du projet (déjà configuré)
 
-1. Ouvre le tableau de bord du projet :
-   <https://supabase.com/dashboard/project/fyugbxlhqvdusfdptzvf/auth/users>
-2. Clique sur **Add user** → **Create new user**.
-3. Renseigne :
-   - **Email** : `bilelderradjipellegrin@gmail.com`
-   - **Password** : un mot de passe solide et unique (il sert à te connecter au site en
-     mode partagé ; il est indépendant du mot de passe de démo `Chi@2011_`).
-   - Coche **Auto Confirm User** (évite l'e-mail de confirmation).
-4. Valide. L'utilisateur apparaît dans la liste.
+Projet Supabase : `fyugbxlhqvdusfdptzvf` (« zenith-storee »).
 
-## Étape 2 — Exécuter le script SQL
+- URL : `https://fyugbxlhqvdusfdptzvf.supabase.co`
+- Clé publishable (publique) : `sb_publishable_HzNCjCsb6B6pClNa_yENtA_fUJrc9NK`
+- Tableau de bord : <https://supabase.com/dashboard/project/fyugbxlhqvdusfdptzvf>
+- SQL Editor : <https://supabase.com/dashboard/project/fyugbxlhqvdusfdptzvf/sql/new>
+- Utilisateurs Auth : <https://supabase.com/dashboard/project/fyugbxlhqvdusfdptzvf/auth/users>
 
-1. Ouvre le **SQL Editor** :
-   <https://supabase.com/dashboard/project/fyugbxlhqvdusfdptzvf/sql/new>
-2. Ouvre le fichier `supabase/setup.sql` de ce dossier, copie **tout** son contenu et
-   colle-le dans l'éditeur.
-3. Clique sur **Run**.
-4. Lis le message affiché en bas :
-   - `OK : bilelderradjipellegrin@gmail.com est administrateur (staff_members).` → parfait.
-   - `ATTENTION : crée le compte ...` → l'étape 1 n'a pas été faite (ou avec un autre
-     e-mail) : crée le compte puis relance le script.
+Déjà en place :
 
-Le script est **idempotent** : tu peux le relancer sans casser tes données. Il :
+- compte administrateur `bilelderradjipellegrin@gmail.com` dans **Authentication > Users**
+  (e-mail confirmé), UID `84e3106a-6288-498c-8542-9bd6b5878e32` ;
+- UID présent dans `staff_members` (avec `email` et `created_at`) ;
+- tables `products`, `reviews`, `site_settings` créées et règles **RLS** actives :
+  lecture publique, écritures réservées au personnel (`public.is_staff()`) ;
+- bucket Storage public `product-images` (images, 5 Mo max) ;
+- temps réel activé sur `products`, `reviews`, `site_settings` ;
+- réglages du site migrés vers « L'Ombre » (Discord `https://discord.gg/dM6uXnTu3B`).
 
-- crée la table `reviews` si elle manque (c'était le cas dans l'ancien projet) ;
-- ajoute les colonnes manquantes ;
-- remet les règles de sécurité **RLS** à plat (lecture publique, écriture réservée au
-  staff) et supprime les anciennes règles trop permissives ;
-- crée le bucket d'images `product-images` ;
-- active le temps réel sur les produits, avis et réglages ;
-- insère les produits/avis de départ **uniquement si les tables sont vides** ;
-- migre les anciens réglages « Zenith Store » vers « L'Ombre » ;
-- ajoute ton compte à `staff_members`.
+Le script `supabase/setup.sql` est **idempotent** : il peut être relancé sans casser les
+données. Il sert de référence pour recréer l'installation sur un projet vierge.
 
-## Étape 3 — Déployer le site
+---
 
-Le site doit être ouvert en `https://` (ou `http://`), **pas** en double-clic, pour
-utiliser Supabase. Dépose les fichiers mis à jour sur ton hébergement (Netlify, Vercel,
-GitHub Pages, etc.) :
+## Gérer le compte administrateur
 
-- `index.html`
-- `assets/js/config.js` (URL + clé publishable déjà remplies)
-- `assets/js/store.js`
-- `assets/js/admin.js`
-- `assets/css/admin.css`
-- `supabase/setup.sql` (pour référence)
-- `SUPABASE.md`
+- **Connexion au site** : bouton **Connexion** en haut à droite avec
+  `bilelderradjipellegrin@gmail.com` et le mot de passe `Chi@2011_` (compte Supabase Auth,
+  configuré à la demande). Tu peux le changer depuis **Admin > Sécurité & données**.
+- **Changer le mot de passe** : une fois connecté, ouvre **Admin > Sécurité & données**,
+  ou passe par Supabase : **Authentication > Users** → compte → **Reset password** /
+  **Update password**.
+- **Ajouter un autre administrateur** : crée le compte dans **Authentication > Users**,
+  puis ajoute son UID dans la table `staff_members` (Table Editor ou SQL) :
 
-`demo.html` reste volontairement en mode local (il fonctionne hors ligne en double-clic).
+  ```sql
+  insert into public.staff_members (user_id, email)
+  select id, email from auth.users
+  where lower(email) = lower('autre@exemple.com')
+  on conflict (user_id) do nothing;
+  ```
 
-## Étape 4 — Vérifier
+---
 
-1. Ouvre le site **en ligne** dans Chrome, connecte-toi en haut à droite avec
-   `bilelderradjipellegrin@gmail.com` et ton mot de passe Supabase.
-2. Le bouton **Admin** apparaît. Ouvre-le : le badge doit afficher
-   **« En ligne · partagé »** (et aucun bandeau d'avertissement).
-3. Ajoute un produit, puis ouvre le site dans **Firefox** ou en **navigation privée** :
-   le produit doit apparaître sans être connecté. C'est gagné.
+## Vérifier que le partage fonctionne
 
-### Récupérer les données déjà saisies dans ce navigateur
+1. Ouvre le site en ligne : <https://u4762694205-creator.github.io/zenith-storeeeeeee/>
+2. Connecte-toi avec le compte administrateur, ouvre **Admin** : le badge affiche
+   **« En ligne · partagé »**.
+3. Ajoute ou modifie un produit, puis ouvre le site dans un autre navigateur (ou une
+   fenêtre de navigation privée, sans être connecté) : la modification apparaît.
+4. Tu peux aussi vérifier la base directement :
 
-Si tu avais ajouté des produits en mode local (par exemple dans Chrome), ils ne sont pas
-automatiquement copiés vers Supabase. Deux solutions :
+   ```bash
+   curl "https://fyugbxlhqvdusfdptzvf.supabase.co/rest/v1/products?select=id,name,price" \
+     -H "apikey: sb_publishable_HzNCjCsb6B6pClNa_yENtA_fUJrc9NK"
+   ```
 
-- **Automatique** : dans **Admin > Sécurité & données**, clique sur
-  **« Publier ce navigateur vers le cloud »** (bouton visible uniquement quand Supabase
-  est actif et que des données locales existent). Les doublons sont ignorés.
-- **Manuelle** : exporte le JSON depuis l'ancien mode local, puis importe-le en mode
-  partagé.
+---
+
+## Récupérer d'anciennes données locales
+
+Avant Supabase, les modifications étaient enregistrées dans le navigateur
+(`localStorage`). Elles ne sont **pas** utilisées automatiquement par le site en ligne.
+Si un navigateur contient encore une ancienne saisie à récupérer :
+
+1. Connecte-toi à l'admin sur le site en ligne dans ce navigateur.
+2. Un bandeau **« Anciennes données locales détectées »** apparaît en haut du panneau,
+   avec le bouton **« Copier vers la base en ligne »** (ou **Admin > Sécurité & données**
+   → **« Copier les anciennes données locales »**).
+3. Les produits sont dédupliqués par nom et les avis par auteur + texte : tu peux cliquer
+   plusieurs fois sans créer de doublons. Les réglages du site sont remplacés par ceux de
+   ce navigateur.
+
+Les anciennes données ne sont jamais réinjectées automatiquement dans le site public :
+seule la base Supabase fait foi.
 
 ---
 
@@ -100,13 +104,28 @@ automatiquement copiés vers Supabase. Deux solutions :
 
 | Symptôme | Cause probable | Solution |
 | --- | --- | --- |
-| Badge **« Local · ce navigateur »** | Site ouvert en `file://`, ou Supabase injoignable / incomplet | Ouvre le site via son URL `https://`. Le bandeau sous la barre d'admin indique l'erreur exacte. |
-| Bandeau « base incomplète (Table « reviews » indisponible…) » | Le script SQL n'a pas encore été exécuté | Fais l'étape 2 puis recharge la page. |
-| « Ce compte n'a pas les droits d'administration. » | Le compte n'est pas dans `staff_members` | Vérifie l'orthographe de l'e-mail, puis relance `supabase/setup.sql` (étape 2). |
-| « E-mail ou mot de passe incorrect. » | Compte absent ou mauvais mot de passe | Crée/réinitialise le compte dans **Authentication > Users**. |
-| « Confirme ton adresse e-mail avant de te connecter. » | `Auto Confirm User` n'a pas été coché | Confirme via l'e-mail reçu, ou supprime/recrée l'utilisateur avec l'option cochée. |
+| Écran **« Boutique momentanément indisponible »** | Supabase injoignable, librairie JS bloquée, projet en pause ou schéma incomplet | Vérifie la connexion réseau, puis l'état du projet dans le tableau de bord Supabase. Le détail de l'erreur est affiché entre parenthèses. |
+| Le badge admin n'affiche pas **« En ligne · partagé »** | Le site déployé est une ancienne version sans `supabaseUrl` | Déploie la version à jour (voir ci-dessous) et recharge la page. |
+| **« Ce compte n'a pas les droits d'administration. »** | Le compte n'est pas dans `staff_members` | Ajoute son UID dans `staff_members` (voir ci-dessus). |
+| **« E-mail ou mot de passe incorrect. »** | Mauvais mot de passe ou compte absent | Vérifie le compte dans **Authentication > Users** et réinitialise le mot de passe si besoin. |
+| **« Confirme ton adresse e-mail avant de te connecter. »** | `Auto Confirm User` n'a pas été coché | Confirme via l'e-mail reçu, ou confirme le compte dans **Authentication > Users**. |
 | Les modifications n'apparaissent pas tout de suite | Temps réel désactivé ou cache | Recharge la page. Vérifie que Realtime est activé sur `products`, `reviews`, `site_settings` (le script SQL le fait). |
 | Le site est vide / erreur réseau | Projet Supabase en pause (offre gratuite) | Réactive le projet dans le tableau de bord Supabase. |
+
+---
+
+## Déployer une mise à jour du site
+
+Le site est hébergé sur **GitHub Pages** :
+
+- Dépôt : <https://github.com/u4762694205-creator/zenith-storeeeeeee>
+- Site : <https://u4762694205-creator.github.io/zenith-storeeeeeee/>
+
+Fichiers à publier : `index.html`, `demo.html`, le dossier `assets/`, `SUPABASE.md`,
+`README.md`, `supabase/setup.sql` et `tools/`. Après publication, recharge le site et
+vérifie le badge **« En ligne · partagé »** dans l'admin.
+
+---
 
 ## Sécurité
 
@@ -117,8 +136,10 @@ automatiquement copiés vers Supabase. Deux solutions :
   ajouter de produit, même en lisant le code source.
 - Ne mets **jamais** la clé `service_role` (ou `sb_secret_...`) dans le site, un fichier
   JS, `demo.html` ou un dépôt public.
-- Le mot de passe `Chi@2011_` présent dans `assets/js/config.js` ne sert qu'au **mode
-  démo local** (`demo.html` / double-clic). En mode partagé, seul le mot de passe
-  Supabase fait foi.
+- Le site réel ne contient **aucun mot de passe administrateur** dans son code
+  (`config.js` n'a que l'URL, la clé publishable et l'e-mail propriétaire). Le compte
+  Supabase Auth utilise actuellement `Chi@2011_` (demandé pour le panneau) ; ce mot de
+  passe étant public, change-le depuis **Admin > Sécurité & données** pour restreindre
+  l'accès. Le mot de passe de `demo.html` est injecté uniquement dans ce fichier hors ligne.
 - Laisse **Confirm email** activé dans Supabase pour éviter qu'un inconnu crée un compte
   avec ton adresse e-mail.

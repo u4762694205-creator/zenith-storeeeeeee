@@ -877,6 +877,39 @@ section[id] { scroll-margin-top: calc(var(--nav-h) + 8px); }
 .review-card .stars { margin-top: -2px; }
 .reviews-summary .rs-stars .ic { width: 16px; height: 16px; }
 
+/* ---------- Écran d'erreur : base en ligne indisponible ---------- */
+.storage-error {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--violet) 20%, transparent), transparent 58%),
+    var(--bg);
+}
+.storage-error-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 34px 28px;
+  text-align: center;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent);
+  box-shadow: 0 32px 90px -36px rgba(0, 0, 0, .85);
+}
+.storage-error-card img {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 15px;
+  display: block;
+}
+.storage-error-card h2 { margin: 0 0 10px; font-size: 1.35rem; color: var(--text); }
+.storage-error-card p { margin: 0 0 22px; color: var(--text-2); font-size: .92rem; line-height: 1.6; overflow-wrap: anywhere; }
+body.storage-error-open { overflow: hidden; }
+
 </style>
 <style>
 /* ===== assets/css/admin.css ===== */
@@ -1254,6 +1287,16 @@ code {
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+<!-- ============ ÉCRAN D'ERREUR BASE EN LIGNE (aucun repli local) ============ -->
+<div class="storage-error" id="storageError" hidden role="alertdialog" aria-modal="true" aria-labelledby="storageErrorTitle">
+  <div class="storage-error-card">
+    <img src="data:image/webp;base64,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" alt="" width="56" height="56">
+    <h2 id="storageErrorTitle">Boutique momentanément indisponible</h2>
+    <p id="storageErrorText">Impossible de se connecter à la base en ligne. Vérifie ta connexion puis réessaie.</p>
+    <button type="button" class="btn btn-primary" id="storageRetryBtn">Réessayer</button>
+  </div>
+</div>
 
 <!-- ============ SPRITE D'ICÔNES SVG (aucune librairie externe) ============ -->
 <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -1782,7 +1825,7 @@ code {
         </div>
       </div>
       <div class="admin-topbar-right">
-        <span class="mode-badge" id="adminModeBadge"><span class="mode-dot"></span><span id="adminModeText">Mode démo</span></span>
+        <span class="mode-badge" id="adminModeBadge"><span class="mode-dot"></span><span id="adminModeText">En ligne · partagé</span></span>
         <div class="admin-user" title="Compte administrateur">
           <span class="admin-avatar" id="adminUserInitial">A</span>
           <span class="admin-user-email" id="adminUserEmail">Administrateur</span>
@@ -1790,19 +1833,11 @@ code {
       </div>
     </header>
 
-    <div class="admin-mode-note" id="adminModeNote" hidden>
-      <svg class="ic"><use href="#i-info"/></svg>
-      <div>
-        <strong>Mode local :</strong> tes modifications ne sont enregistrées que dans ce navigateur.
-        <span id="adminModeNoteDetail">Pour les rendre visibles par tous les visiteurs, active Supabase (guide : SUPABASE.md).</span>
-      </div>
-    </div>
-
     <div class="admin-mode-note admin-mode-note--cloud" id="adminLocalDataNote" hidden>
       <svg class="ic"><use href="#i-cloud"/></svg>
       <div>
-        <strong>Données locales détectées :</strong> ce navigateur contient des produits ou des avis enregistrés avant l'activation du cloud.
-        <div><button type="button" class="btn btn-ghost btn-sm" id="adminPublishLocalBtn"><svg class="ic"><use href="#i-upload"/></svg> Publier vers le cloud</button></div>
+        <strong>Anciennes données locales détectées :</strong> tu peux les copier vers la base partagée (sans doublons).
+        <div><button type="button" class="btn btn-ghost btn-sm" id="adminPublishLocalBtn"><svg class="ic"><use href="#i-upload"/></svg> Copier vers la base en ligne</button></div>
       </div>
     </div>
 
@@ -2014,7 +2049,7 @@ code {
             <div class="data-actions">
               <button class="btn btn-ghost" type="button" id="secExport"><svg class="ic"><use href="#i-download"/></svg> Exporter les données (JSON)</button>
               <label class="btn btn-ghost" for="secImportFile"><svg class="ic"><use href="#i-upload"/></svg> Importer une sauvegarde<input type="file" id="secImportFile" accept="application/json,.json" hidden></label>
-              <button class="btn btn-ghost" type="button" id="secPublishLocal" hidden><svg class="ic"><use href="#i-cloud"/></svg> Publier ce navigateur vers le cloud</button>
+              <button class="btn btn-ghost" type="button" id="secPublishLocal" hidden><svg class="ic"><use href="#i-cloud"/></svg> Copier les anciennes données locales</button>
               <button class="btn btn-danger-ghost" type="button" id="secReset"><svg class="ic"><use href="#i-alert"/></svg> Réinitialiser les données de démo</button>
             </div>
             <p class="a-hint"><svg class="ic"><use href="#i-info"/></svg> L'export contient les produits, les avis et les réglages. Conserve-le pour restaurer ta boutique à tout moment.</p>
@@ -2149,22 +2184,24 @@ code {
 </noscript>
 
 <script>
+window.LOMBRE_DEMO_MODE = true;
 /* ===== assets/js/config.js ===== */
 /* ==========================================================================
    L'OMBRE — CONFIGURATION
    --------------------------------------------------------------------------
-   MODE PARTAGÉ (Supabase) : le projet est renseigné ci-dessous. Les produits,
-   les avis et les réglages sont alors stockés dans la base Supabase : une
+   BASE PARTAGÉE (Supabase) : le projet est renseigné ci-dessous. Les produits,
+   les avis et les réglages sont stockés dans la base Supabase : une
    modification faite depuis l'admin est visible par TOUS les visiteurs, sur
    tous les navigateurs et tous les appareils.
 
-   Avant la première utilisation, exécute supabase/setup.sql dans le SQL Editor
-   du projet, puis crée le compte administrateur (voir SUPABASE.md).
+   Le site réel (index.html, hébergé ou ouvert en double-clic) utilise
+   TOUJOURS Supabase. Il n'existe aucun repli vers le stockage local du
+   navigateur : si la base est injoignable, un écran d'erreur s'affiche et
+   aucune modification n'est enregistrée localement.
 
-   MODE DÉMO LOCAL : quand le site est ouvert directement en file:// (double-clic
-   sur index.html ou demo.html), il reste volontairement en local pour fonctionner
-   hors ligne. Les données sont alors stockées dans le navigateur (localStorage)
-   et ne sont PAS partagées : c'est normal, et un bandeau le rappelle dans l'admin.
+   Seul demo.html (démo autonome hors ligne générée par tools/build_demo.py)
+   fonctionne en stockage local, avec son propre compte de démonstration
+   injecté uniquement dans ce fichier.
 
    La clé « publishable / anon » est publique par conception : la sécurité réelle
    est assurée côté serveur par les règles RLS + Supabase Auth.
@@ -2174,16 +2211,13 @@ window.LOMBRE_CONFIG = {
   supabaseUrl: "https://fyugbxlhqvdusfdptzvf.supabase.co",
   supabaseAnonKey: "sb_publishable_HzNCjCsb6B6pClNa_yENtA_fUJrc9NK",
 
-  // Compte administrateur du MODE DÉMO LOCAL uniquement (le mot de passe est
-  // haché dans le stockage local du navigateur, jamais conservé en clair).
-  // En mode Supabase, c'est le compte créé dans Authentication > Users qui
-  // fait foi, et son UID doit figurer dans la table staff_members.
-  demoAdmin: {
-    email: "bilelderradjipellegrin@gmail.com",
-    password: "Chi@2011_"
-  }
+  // Compte administrateur (côté Supabase Auth) : sert uniquement à afficher
+  // le bouton Admin et à router la connexion. Aucun mot de passe n'est stocké
+  // ici : seul le mot de passe du compte Supabase Auth fait foi.
+  ownerEmail: "bilelderradjipellegrin@gmail.com"
 };
 
+window.LOMBRE_CONFIG.demoAdmin = { email: "bilelderradjipellegrin@gmail.com", password: "Chi@2011_" };
 </script>
 <script>
 /* ===== assets/js/icons.js ===== */
@@ -2602,11 +2636,11 @@ const I18n = {
 /* ==========================================================================
    L'OMBRE — COUCHE DE DONNÉES
    --------------------------------------------------------------------------
-   Deux adaptateurs derrière la même API (Store.*) :
-   • mode « local » (par défaut) : tout est stocké dans le navigateur
-     (localStorage). Aucun serveur : idéal pour tester sans hébergement.
-   • mode « cloud » : Supabase (Postgres + Auth + Storage + Realtime).
-     La sécurité réelle est appliquée côté serveur par les règles RLS.
+   Un seul mode pour le vrai site : Supabase (Postgres + Auth + Storage + Realtime).
+   Toutes les modifications de l'admin sont enregistrées côté serveur et visibles
+   par tous les visiteurs. La sécurité réelle est appliquée par les règles RLS.
+   Seul demo.html (démo autonome hors ligne, window.LOMBRE_DEMO_MODE) utilise le
+   stockage local du navigateur.
    ========================================================================== */
 
 const Store = (() => {
@@ -2621,7 +2655,7 @@ const Store = (() => {
   const CATEGORIES = ['streaming', 'vpn', 'software', 'accounts'];
   const DEFAULT_THEME = { violet: '#7fa2c4', pink: '#c3d4e1', amber: '#d2a979', bg: '#070a0f' };
 
-  let mode = 'local';
+  let mode = 'init';
   let cloudError = null;
   let sb = null;
   let db = null;
@@ -2643,16 +2677,22 @@ const Store = (() => {
     return err;
   }
 
+  function unavailable() {
+    return fail('cloud_unavailable', 'La base en ligne est indisponible. Vérifie ta connexion puis recharge la page.');
+  }
+
+  // Mode cloud pour le site réel, mode local uniquement pour demo.html.
+  // En cas de panne Supabase, on refuse toute écriture locale : l'admin ne
+  // doit jamais enregistrer dans le navigateur seulement.
+  function choose(cloudFn, localFn) {
+    if (mode === 'cloud') return cloudFn();
+    if (mode === 'local') return localFn();
+    return Promise.reject(unavailable());
+  }
+
   function cloudConfigured() {
     return typeof CONFIG.supabaseUrl === 'string' && CONFIG.supabaseUrl.indexOf('https://') === 0
       && typeof CONFIG.supabaseAnonKey === 'string' && CONFIG.supabaseAnonKey.length > 20;
-  }
-
-  // Ouvert en double-clic (file://) : on reste volontairement en mode local
-  // pour que demo.html et index.html fonctionnent hors ligne. Le site hébergé
-  // (http/https) utilise, lui, la base Supabase partagée.
-  function isFileProtocol() {
-    try { return window.location.protocol === 'file:'; } catch (_) { return false; }
   }
 
   function readStorage(key) {
@@ -2899,9 +2939,12 @@ const Store = (() => {
   async function ensureLocalAdmin() {
     const d = getDb();
     const demo = CONFIG.demoAdmin || {};
-    const email = String(demo.email || 'bilelderradjipellegrin@gmail.com').trim().toLowerCase();
-    const password = String(demo.password || 'Chi@2011_');
-    // Premier lancement, ou e-mail admin modifié dans config.js : on (re)initialise
+    const email = String(demo.email || '').trim().toLowerCase();
+    const password = String(demo.password || '');
+    // Compte de démonstration injecté uniquement dans demo.html par
+    // tools/build_demo.py (le site réel n'utilise jamais ce compte local).
+    if (!email || !password) throw fail('demo_admin_missing', 'Compte de démonstration non configuré.');
+    // Premier lancement, ou e-mail admin modifié : on (re)initialise
     // le compte admin local sans toucher aux produits, avis et réglages enregistrés.
     // Un mot de passe changé depuis le panneau admin reste, lui, conservé.
     if (d.admin && d.admin.email && d.admin.hash && d.admin.email === email) return d.admin;
@@ -3175,7 +3218,8 @@ const Store = (() => {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
     // Contrôle du schéma AVANT d'activer le temps réel et l'écoute Auth :
-    // en cas de base incomplète, on retombe proprement en mode local.
+    // en cas de base incomplète, l'application affiche un écran d'erreur clair
+    // (aucune donnée n'est enregistrée dans le navigateur).
     await cloudHealthCheck();
     try {
       realtimeChannel = sb.channel('lombre-realtime')
@@ -3460,9 +3504,9 @@ const Store = (() => {
     return true;
   }
 
-  // Copie les données du mode local (ce navigateur) vers Supabase.
-  // Les produits sont dédupliqués par nom et les avis par auteur + texte,
-  // pour pouvoir cliquer plusieurs fois sans créer de doublons.
+  // Copie d'anciennes données locales (stockées avant l'activation de Supabase)
+  // vers la base en ligne. Les produits sont dédupliqués par nom et les avis
+  // par auteur + texte, pour pouvoir cliquer plusieurs fois sans créer de doublons.
   async function cloudPublishLocalData() {
     const local = getDb();
     const [cloudProducts, cloudReviews] = await Promise.all([cloudGetProducts(), cloudGetReviews()]);
@@ -3501,6 +3545,7 @@ const Store = (() => {
   /* ------------------------------------------------------------------ */
 
   async function exportData() {
+    if (mode === 'error') throw unavailable();
     if (mode === 'cloud') {
       const [products, reviews, settings] = await Promise.all([cloudGetProducts(), cloudGetReviews(), cloudGetSettings()]);
       return { app: 'lombre-store', version: 1, exportedAt: new Date().toISOString(), products, reviews, settings: settings || sanitizeSettings({}) };
@@ -3510,6 +3555,7 @@ const Store = (() => {
   }
 
   async function importData(payload) {
+    if (mode === 'error') throw unavailable();
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw fail('bad_file', 'Fichier de sauvegarde invalide.');
     const hasProducts = Array.isArray(payload.products);
     const hasReviews = Array.isArray(payload.reviews);
@@ -3560,6 +3606,7 @@ const Store = (() => {
   }
 
   async function resetData() {
+    if (mode === 'error') throw unavailable();
     if (mode === 'cloud') throw fail('cloud_reset', 'La réinitialisation de démonstration est désactivée en mode production.');
     const d = getDb();
     const snapshot = clone(d);
@@ -3578,7 +3625,7 @@ const Store = (() => {
   /* ------------------------------------------------------------------ */
 
   const api = {
-    mode: 'local',
+    mode: 'init',
     isCloud: false,
     cloudError: null,
     CATEGORIES: CATEGORIES.slice(),
@@ -3587,58 +3634,79 @@ const Store = (() => {
     async init() {
       cloudError = null;
       api.cloudError = null;
-      if (!isFileProtocol() && cloudConfigured()) {
-        try {
-          await cloudInit();
-          mode = 'cloud';
-          api.mode = 'cloud';
-          api.isCloud = true;
-          return api.mode;
-        } catch (err) {
-          cloudError = err && err.message ? err.message : String(err);
-          api.cloudError = cloudError;
-          if (sb && sb.auth && typeof sb.auth.stopAutoRefresh === 'function') {
-            try { sb.auth.stopAutoRefresh(); } catch (_) { /* ignore */ }
-          }
-          sb = null;
-          console.error('[L\'Ombre] Supabase indisponible ou incomplet, repli en mode démo local :', err);
-        }
+      let demoMode = false;
+      try { demoMode = window.LOMBRE_DEMO_MODE === true; } catch (_) { demoMode = false; }
+
+      // Démo autonome uniquement (demo.html) : stockage local volontaire.
+      if (demoMode) {
+        mode = 'local';
+        api.mode = 'local';
+        api.isCloud = false;
+        getDb();
+        await ensureLocalAdmin();
+        return api.mode;
       }
-      mode = 'local';
-      api.mode = 'local';
-      api.isCloud = false;
-      getDb();
-      await ensureLocalAdmin();
-      return api.mode;
+
+      // Site réel : Supabase obligatoire, aucun repli local.
+      if (!cloudConfigured()) {
+        cloudError = 'Supabase n\'est pas configuré (assets/js/config.js).';
+        api.cloudError = cloudError;
+        mode = 'error';
+        api.mode = 'error';
+        api.isCloud = false;
+        console.error('[L\'Ombre] ' + cloudError);
+        return api.mode;
+      }
+
+      try {
+        await cloudInit();
+        mode = 'cloud';
+        api.mode = 'cloud';
+        api.isCloud = true;
+        return api.mode;
+      } catch (err) {
+        cloudError = err && err.message ? err.message : String(err);
+        api.cloudError = cloudError;
+        if (sb && sb.auth && typeof sb.auth.stopAutoRefresh === 'function') {
+          try { sb.auth.stopAutoRefresh(); } catch (_) { /* ignore */ }
+        }
+        sb = null;
+        mode = 'error';
+        api.mode = 'error';
+        api.isCloud = false;
+        console.error('[L\'Ombre] Base en ligne indisponible :', err);
+        return api.mode;
+      }
     },
 
     getDefaults() {
       return { products: seedProducts(), reviews: seedReviews(), settings: seedSettings() };
     },
 
-    // Des données de démonstration existent-elles dans ce navigateur ?
-    // (utilisé pour proposer la publication vers Supabase après activation)
+    // D'anciennes données locales (d'avant Supabase) existent-elles dans ce
+    // navigateur ? Sert uniquement à proposer leur copie vers la base en ligne.
     hasLocalData() { return hasUnpublishedLocalData(); },
 
     onChange(cb) { changeListeners.add(cb); return () => changeListeners.delete(cb); },
     onAuthChange(cb) { authListeners.add(cb); return () => authListeners.delete(cb); },
     onAdminChange(cb) { adminListeners.add(cb); return () => adminListeners.delete(cb); },
 
-    getProducts() { return mode === 'cloud' ? cloudGetProducts() : localGetProducts(); },
-    saveProduct(data) { return mode === 'cloud' ? cloudSaveProduct(data) : localSaveProduct(data); },
-    deleteProduct(id) { return mode === 'cloud' ? cloudDeleteProduct(id) : localDeleteProduct(id); },
+    getProducts() { return choose(cloudGetProducts, localGetProducts); },
+    saveProduct(data) { return choose(() => cloudSaveProduct(data), () => localSaveProduct(data)); },
+    deleteProduct(id) { return choose(() => cloudDeleteProduct(id), () => localDeleteProduct(id)); },
 
-    getReviews() { return mode === 'cloud' ? cloudGetReviews() : localGetReviews(); },
-    saveReview(data) { return mode === 'cloud' ? cloudSaveReview(data) : localSaveReview(data); },
-    deleteReview(id) { return mode === 'cloud' ? cloudDeleteReview(id) : localDeleteReview(id); },
+    getReviews() { return choose(cloudGetReviews, localGetReviews); },
+    saveReview(data) { return choose(() => cloudSaveReview(data), () => localSaveReview(data)); },
+    deleteReview(id) { return choose(() => cloudDeleteReview(id), () => localDeleteReview(id)); },
 
     getSettings() {
+      if (mode === 'error') return Promise.reject(unavailable());
       if (mode === 'cloud') return cloudGetSettings().then(s => s || sanitizeSettings({}));
       return localGetSettings();
     },
-    saveSettings(partial) { return mode === 'cloud' ? cloudSaveSettings(partial) : localSaveSettings(partial); },
+    saveSettings(partial) { return choose(() => cloudSaveSettings(partial), () => localSaveSettings(partial)); },
 
-    uploadImage(file) { return mode === 'cloud' ? cloudUploadImage(file) : readImageAsDataUrl(file); },
+    uploadImage(file) { return choose(() => cloudUploadImage(file), () => readImageAsDataUrl(file)); },
 
     publishLocalData() {
       if (mode !== 'cloud') return Promise.reject(fail('not_cloud', 'Le mode partagé Supabase doit être actif pour publier les données locales.'));
@@ -3646,22 +3714,25 @@ const Store = (() => {
     },
 
     adminLogin(email, password) {
+      if (mode === 'error') return Promise.reject(unavailable());
       const run = mode === 'cloud' ? cloudAdminLogin(email, password) : localAdminLogin(email, password);
       return run.then(session => { emitAdmin(session); return session; });
     },
     adminLogout() {
+      if (mode === 'error') return Promise.reject(unavailable());
       const run = mode === 'cloud' ? cloudAdminLogout() : localAdminLogout();
       return run.then(() => { emitAdmin(null); });
     },
-    getAdminSession() { return mode === 'cloud' ? cloudGetAdminSession() : localGetAdminSession(); },
-    changeAdminPassword(current, next) { return mode === 'cloud' ? cloudChangeAdminPassword(current, next) : localChangeAdminPassword(current, next); },
+    getAdminSession() { return choose(cloudGetAdminSession, localGetAdminSession); },
+    changeAdminPassword(current, next) { return choose(() => cloudChangeAdminPassword(current, next), () => localChangeAdminPassword(current, next)); },
 
-    customerSignUp(email, password) { return mode === 'cloud' ? cloudCustomerSignUp(email, password) : localCustomerSignUp(email, password); },
-    customerSignIn(email, password) { return mode === 'cloud' ? cloudCustomerSignIn(email, password) : localCustomerSignIn(email, password); },
-    customerSignOut() { return mode === 'cloud' ? cloudCustomerSignOut() : localCustomerSignOut(); },
-    getCustomerSession() { return mode === 'cloud' ? cloudGetCustomerSession() : localGetCustomerSession(); },
+    customerSignUp(email, password) { return choose(() => cloudCustomerSignUp(email, password), () => localCustomerSignUp(email, password)); },
+    customerSignIn(email, password) { return choose(() => cloudCustomerSignIn(email, password), () => localCustomerSignIn(email, password)); },
+    customerSignOut() { return choose(cloudCustomerSignOut, localCustomerSignOut); },
+    getCustomerSession() { return choose(cloudGetCustomerSession, localGetCustomerSession); },
     signInWithProvider(provider) {
       if (mode === 'cloud') return cloudSignInWithProvider(provider);
+      if (mode === 'error') return Promise.reject(unavailable());
       return Promise.reject(fail('demo_provider', 'Disponible uniquement en production (Supabase).'));
     },
 
@@ -4168,9 +4239,9 @@ function refreshAuthUI() {
 }
 
 function isOwnerLoginEmail(email) {
-  const demo = (window.LOMBRE_CONFIG && window.LOMBRE_CONFIG.demoAdmin) || {};
-  const configured = String(demo.email || '').trim().toLowerCase();
-  return !!configured && String(email || '').trim().toLowerCase() === configured;
+  const cfg = window.LOMBRE_CONFIG || {};
+  const owner = String(cfg.ownerEmail || (cfg.demoAdmin && cfg.demoAdmin.email) || '').trim().toLowerCase();
+  return !!owner && String(email || '').trim().toLowerCase() === owner;
 }
 
 function openAuth(mode) {
@@ -4685,6 +4756,17 @@ function wireAdminRouting() {
 /* Démarrage                                                           */
 /* ------------------------------------------------------------------ */
 
+function showStorageError() {
+  const overlay = $('#storageError');
+  const text = $('#storageErrorText');
+  if (text) {
+    const detail = Store.cloudError ? ` (${Store.cloudError})` : '';
+    text.textContent = "Impossible de se connecter à la base en ligne. La boutique ne fonctionne pas hors ligne et rien n'est enregistré dans ce navigateur. Vérifie ta connexion puis réessaie." + detail;
+  }
+  if (overlay) overlay.hidden = false;
+  document.body.classList.add('storage-error-open');
+}
+
 async function initApp() {
   const year = $('#year');
   if (year) year.textContent = String(new Date().getFullYear());
@@ -4712,10 +4794,21 @@ async function initApp() {
     refreshStatsText();
   });
 
+  const retryBtn = $('#storageRetryBtn');
+  if (retryBtn) retryBtn.addEventListener('click', () => location.reload());
+
   try {
     await refreshData();
   } catch (err) {
     console.error('[L\'Ombre] Chargement initial :', err);
+    // Base partagée (ou démo) : jamais de produits de démonstration à la place
+    // des vraies données. Sans base en ligne, on affiche l'écran d'erreur.
+    if (Store.mode !== 'local') {
+      AppState.products = [];
+      AppState.reviews = [];
+      showStorageError();
+      return;
+    }
     AppState.products = Store.getDefaults().products;
     AppState.reviews = Store.getDefaults().reviews;
     AppState.settings = Store.getDefaults().settings;
@@ -4918,25 +5011,13 @@ const Admin = (() => {
     const emailEl = el('adminUserEmail'); if (emailEl) emailEl.textContent = email;
     const initEl = el('adminUserInitial'); if (initEl) initEl.textContent = initialOf(email);
 
-    // Badge et bandeau de mode
+    // Badge de mode : le panneau admin ne s'ouvre que sur la base partagée.
     const badge = el('adminModeBadge'), modeText = el('adminModeText');
     if (badge) {
       badge.classList.toggle('cloud', Store.isCloud);
-      badge.title = Store.isCloud
-        ? 'Connecté à Supabase : les modifications sont visibles par tous les visiteurs.'
-        : 'Mode local : les modifications restent dans ce navigateur.';
+      badge.title = 'Connecté à Supabase : les modifications sont visibles par tous les visiteurs.';
     }
-    if (modeText) modeText.textContent = Store.isCloud ? 'En ligne · partagé' : 'Local · ce navigateur';
-    const modeNote = el('adminModeNote'), modeNoteDetail = el('adminModeNoteDetail');
-    if (modeNote) {
-      modeNote.hidden = Store.isCloud;
-      modeNote.title = Store.cloudError || '';
-    }
-    if (modeNoteDetail && !Store.isCloud) {
-      modeNoteDetail.textContent = Store.cloudError
-        ? 'Supabase est configuré mais la base n’est pas encore prête. Exécute supabase/setup.sql dans le projet Supabase, puis recharge la page.'
-        : 'Pour que tes modifications soient visibles par tous les visiteurs, active Supabase (guide : SUPABASE.md).';
-    }
+    if (modeText) modeText.textContent = Store.isCloud ? 'En ligne · partagé' : 'Indisponible';
     const localDataNote = el('adminLocalDataNote');
     if (localDataNote) localDataNote.hidden = !(Store.isCloud && Store.hasLocalData());
 
@@ -5413,17 +5494,13 @@ const Admin = (() => {
     const currentWrap = el('secCurrentWrap');
     if (currentWrap) currentWrap.hidden = cloud;
     const note = el('secPasswordNote');
-    if (note) note.textContent = cloud
-      ? 'En production, le mot de passe est géré par Supabase Auth (session sécurisée, jamais stockée dans le site).'
-      : 'Mode démo : le mot de passe est haché (SHA-256 + sel) et conservé uniquement dans ce navigateur.';
+    if (note) note.textContent = 'Le mot de passe est géré par Supabase Auth (session sécurisée, jamais stockée dans le site).';
     const hint = el('secModeHint');
-    if (hint) hint.textContent = cloud
-      ? 'Mode production actif : Supabase Auth identifie l’administrateur et les règles RLS limitent les écritures aux membres listés dans staff_members.'
-      : 'Mode démo local : les données restent dans ce navigateur. Pour une vraie protection multi-utilisateurs, configure Supabase (voir README.md).';
+    if (hint) hint.textContent = 'Base partagée active : Supabase Auth identifie l’administrateur et les règles RLS limitent les écritures aux membres listés dans staff_members.';
     const resetBtn = el('secReset');
     if (resetBtn) {
       resetBtn.disabled = cloud;
-      resetBtn.title = cloud ? 'Désactivé en mode production' : '';
+      resetBtn.title = cloud ? 'Désactivé : les données sont partagées en ligne' : '';
     }
     const publishBtn = el('secPublishLocal');
     if (publishBtn) publishBtn.hidden = !(cloud && Store.hasLocalData());
@@ -5511,10 +5588,10 @@ const Admin = (() => {
   }
 
   async function handlePublishLocal() {
-    if (!Store.isCloud) { notify('Le mode partagé Supabase doit être actif.', 'error'); return; }
+    if (!Store.isCloud) { notify('La base en ligne doit être active.', 'error'); return; }
     const ok = await askConfirm({
-      title: 'Publier les données de ce navigateur ?',
-      message: 'Les produits et avis enregistrés localement sur cet appareil seront ajoutés à Supabase (les doublons sont ignorés). Les réglages du site seront remplacés par ceux de ce navigateur.',
+      title: 'Copier les anciennes données locales vers la base en ligne ?',
+      message: 'Les produits et avis enregistrés dans ce navigateur avant Supabase seront ajoutés à la base partagée (les doublons sont ignorés). Les réglages du site seront remplacés par ceux de ce navigateur.',
       okText: 'Publier',
       danger: false
     });

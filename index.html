@@ -19,6 +19,16 @@
 <body>
 <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
 
+<!-- ============ ÉCRAN D'ERREUR BASE EN LIGNE (aucun repli local) ============ -->
+<div class="storage-error" id="storageError" hidden role="alertdialog" aria-modal="true" aria-labelledby="storageErrorTitle">
+  <div class="storage-error-card">
+    <img src="assets/img/logo-mark.webp" alt="" width="56" height="56">
+    <h2 id="storageErrorTitle">Boutique momentanément indisponible</h2>
+    <p id="storageErrorText">Impossible de se connecter à la base en ligne. Vérifie ta connexion puis réessaie.</p>
+    <button type="button" class="btn btn-primary" id="storageRetryBtn">Réessayer</button>
+  </div>
+</div>
+
 <!-- ============ SPRITE D'ICÔNES SVG (aucune librairie externe) ============ -->
 <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <symbol id="i-bolt" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" stroke="none"/></symbol>
@@ -546,7 +556,7 @@
         </div>
       </div>
       <div class="admin-topbar-right">
-        <span class="mode-badge" id="adminModeBadge"><span class="mode-dot"></span><span id="adminModeText">Mode démo</span></span>
+        <span class="mode-badge" id="adminModeBadge"><span class="mode-dot"></span><span id="adminModeText">En ligne · partagé</span></span>
         <div class="admin-user" title="Compte administrateur">
           <span class="admin-avatar" id="adminUserInitial">A</span>
           <span class="admin-user-email" id="adminUserEmail">Administrateur</span>
@@ -554,19 +564,11 @@
       </div>
     </header>
 
-    <div class="admin-mode-note" id="adminModeNote" hidden>
-      <svg class="ic"><use href="#i-info"/></svg>
-      <div>
-        <strong>Mode local :</strong> tes modifications ne sont enregistrées que dans ce navigateur.
-        <span id="adminModeNoteDetail">Pour les rendre visibles par tous les visiteurs, active Supabase (guide : SUPABASE.md).</span>
-      </div>
-    </div>
-
     <div class="admin-mode-note admin-mode-note--cloud" id="adminLocalDataNote" hidden>
       <svg class="ic"><use href="#i-cloud"/></svg>
       <div>
-        <strong>Données locales détectées :</strong> ce navigateur contient des produits ou des avis enregistrés avant l'activation du cloud.
-        <div><button type="button" class="btn btn-ghost btn-sm" id="adminPublishLocalBtn"><svg class="ic"><use href="#i-upload"/></svg> Publier vers le cloud</button></div>
+        <strong>Anciennes données locales détectées :</strong> tu peux les copier vers la base partagée (sans doublons).
+        <div><button type="button" class="btn btn-ghost btn-sm" id="adminPublishLocalBtn"><svg class="ic"><use href="#i-upload"/></svg> Copier vers la base en ligne</button></div>
       </div>
     </div>
 
@@ -778,7 +780,7 @@
             <div class="data-actions">
               <button class="btn btn-ghost" type="button" id="secExport"><svg class="ic"><use href="#i-download"/></svg> Exporter les données (JSON)</button>
               <label class="btn btn-ghost" for="secImportFile"><svg class="ic"><use href="#i-upload"/></svg> Importer une sauvegarde<input type="file" id="secImportFile" accept="application/json,.json" hidden></label>
-              <button class="btn btn-ghost" type="button" id="secPublishLocal" hidden><svg class="ic"><use href="#i-cloud"/></svg> Publier ce navigateur vers le cloud</button>
+              <button class="btn btn-ghost" type="button" id="secPublishLocal" hidden><svg class="ic"><use href="#i-cloud"/></svg> Copier les anciennes données locales</button>
               <button class="btn btn-danger-ghost" type="button" id="secReset"><svg class="ic"><use href="#i-alert"/></svg> Réinitialiser les données de démo</button>
             </div>
             <p class="a-hint"><svg class="ic"><use href="#i-info"/></svg> L'export contient les produits, les avis et les réglages. Conserve-le pour restaurer ta boutique à tout moment.</p>
