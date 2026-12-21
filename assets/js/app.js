@@ -490,9 +490,9 @@ function refreshAuthUI() {
 }
 
 function isOwnerLoginEmail(email) {
-  const demo = (window.LOMBRE_CONFIG && window.LOMBRE_CONFIG.demoAdmin) || {};
-  const configured = String(demo.email || '').trim().toLowerCase();
-  return !!configured && String(email || '').trim().toLowerCase() === configured;
+  const cfg = window.LOMBRE_CONFIG || {};
+  const owner = String(cfg.ownerEmail || (cfg.demoAdmin && cfg.demoAdmin.email) || '').trim().toLowerCase();
+  return !!owner && String(email || '').trim().toLowerCase() === owner;
 }
 
 function openAuth(mode) {
@@ -1007,6 +1007,17 @@ function wireAdminRouting() {
 /* Démarrage                                                           */
 /* ------------------------------------------------------------------ */
 
+function showStorageError() {
+  const overlay = $('#storageError');
+  const text = $('#storageErrorText');
+  if (text) {
+    const detail = Store.cloudError ? ` (${Store.cloudError})` : '';
+    text.textContent = "Impossible de se connecter à la base en ligne. La boutique ne fonctionne pas hors ligne et rien n'est enregistré dans ce navigateur. Vérifie ta connexion puis réessaie." + detail;
+  }
+  if (overlay) overlay.hidden = false;
+  document.body.classList.add('storage-error-open');
+}
+
 async function initApp() {
   const year = $('#year');
   if (year) year.textContent = String(new Date().getFullYear());
@@ -1034,10 +1045,21 @@ async function initApp() {
     refreshStatsText();
   });
 
+  const retryBtn = $('#storageRetryBtn');
+  if (retryBtn) retryBtn.addEventListener('click', () => location.reload());
+
   try {
     await refreshData();
   } catch (err) {
     console.error('[L\'Ombre] Chargement initial :', err);
+    // Base partagée (ou démo) : jamais de produits de démonstration à la place
+    // des vraies données. Sans base en ligne, on affiche l'écran d'erreur.
+    if (Store.mode !== 'local') {
+      AppState.products = [];
+      AppState.reviews = [];
+      showStorageError();
+      return;
+    }
     AppState.products = Store.getDefaults().products;
     AppState.reviews = Store.getDefaults().reviews;
     AppState.settings = Store.getDefaults().settings;

@@ -1,11 +1,11 @@
 /* ==========================================================================
    L'OMBRE — COUCHE DE DONNÉES
    --------------------------------------------------------------------------
-   Deux adaptateurs derrière la même API (Store.*) :
-   • mode « local » (par défaut) : tout est stocké dans le navigateur
-     (localStorage). Aucun serveur : idéal pour tester sans hébergement.
-   • mode « cloud » : Supabase (Postgres + Auth + Storage + Realtime).
-     La sécurité réelle est appliquée côté serveur par les règles RLS.
+   Un seul mode pour le vrai site : Supabase (Postgres + Auth + Storage + Realtime).
+   Toutes les modifications de l'admin sont enregistrées côté serveur et visibles
+   par tous les visiteurs. La sécurité réelle est appliquée par les règles RLS.
+   Seul demo.html (démo autonome hors ligne, window.LOMBRE_DEMO_MODE) utilise le
+   stockage local du navigateur.
    ========================================================================== */
 
 const Store = (() => {
@@ -20,7 +20,7 @@ const Store = (() => {
   const CATEGORIES = ['streaming', 'vpn', 'software', 'accounts'];
   const DEFAULT_THEME = { violet: '#7fa2c4', pink: '#c3d4e1', amber: '#d2a979', bg: '#070a0f' };
 
-  let mode = 'local';
+  let mode = 'init';
   let cloudError = null;
   let sb = null;
   let db = null;
@@ -42,16 +42,22 @@ const Store = (() => {
     return err;
   }
 
+  function unavailable() {
+    return fail('cloud_unavailable', 'La base en ligne est indisponible. Vérifie ta connexion puis recharge la page.');
+  }
+
+  // Mode cloud pour le site réel, mode local uniquement pour demo.html.
+  // En cas de panne Supabase, on refuse toute écriture locale : l'admin ne
+  // doit jamais enregistrer dans le navigateur seulement.
+  function choose(cloudFn, localFn) {
+    if (mode === 'cloud') return cloudFn();
+    if (mode === 'local') return localFn();
+    return Promise.reject(unavailable());
+  }
+
   function cloudConfigured() {
     return typeof CONFIG.supabaseUrl === 'string' && CONFIG.supabaseUrl.indexOf('https://') === 0
       && typeof CONFIG.supabaseAnonKey === 'string' && CONFIG.supabaseAnonKey.length > 20;
-  }
-
-  // Ouvert en double-clic (file://) : on reste volontairement en mode local
-  // pour que demo.html et index.html fonctionnent hors ligne. Le site hébergé
-  // (http/https) utilise, lui, la base Supabase partagée.
-  function isFileProtocol() {
-    try { return window.location.protocol === 'file:'; } catch (_) { return false; }
   }
 
   function readStorage(key) {
@@ -298,9 +304,12 @@ const Store = (() => {
   async function ensureLocalAdmin() {
     const d = getDb();
     const demo = CONFIG.demoAdmin || {};
-    const email = String(demo.email || 'bilelderradjipellegrin@gmail.com').trim().toLowerCase();
-    const password = String(demo.password || 'Chi@2011_');
-    // Premier lancement, ou e-mail admin modifié dans config.js : on (re)initialise
+    const email = String(demo.email || '').trim().toLowerCase();
+    const password = String(demo.password || '');
+    // Compte de démonstration injecté uniquement dans demo.html par
+    // tools/build_demo.py (le site réel n'utilise jamais ce compte local).
+    if (!email || !password) throw fail('demo_admin_missing', 'Compte de démonstration non configuré.');
+    // Premier lancement, ou e-mail admin modifié : on (re)initialise
     // le compte admin local sans toucher aux produits, avis et réglages enregistrés.
     // Un mot de passe changé depuis le panneau admin reste, lui, conservé.
     if (d.admin && d.admin.email && d.admin.hash && d.admin.email === email) return d.admin;
@@ -574,7 +583,8 @@ const Store = (() => {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
     // Contrôle du schéma AVANT d'activer le temps réel et l'écoute Auth :
-    // en cas de base incomplète, on retombe proprement en mode local.
+    // en cas de base incomplète, l'application affiche un écran d'erreur clair
+    // (aucune donnée n'est enregistrée dans le navigateur).
     await cloudHealthCheck();
     try {
       realtimeChannel = sb.channel('lombre-realtime')
@@ -859,9 +869,9 @@ const Store = (() => {
     return true;
   }
 
-  // Copie les données du mode local (ce navigateur) vers Supabase.
-  // Les produits sont dédupliqués par nom et les avis par auteur + texte,
-  // pour pouvoir cliquer plusieurs fois sans créer de doublons.
+  // Copie d'anciennes données locales (stockées avant l'activation de Supabase)
+  // vers la base en ligne. Les produits sont dédupliqués par nom et les avis
+  // par auteur + texte, pour pouvoir cliquer plusieurs fois sans créer de doublons.
   async function cloudPublishLocalData() {
     const local = getDb();
     const [cloudProducts, cloudReviews] = await Promise.all([cloudGetProducts(), cloudGetReviews()]);
@@ -900,6 +910,7 @@ const Store = (() => {
   /* ------------------------------------------------------------------ */
 
   async function exportData() {
+    if (mode === 'error') throw unavailable();
     if (mode === 'cloud') {
       const [products, reviews, settings] = await Promise.all([cloudGetProducts(), cloudGetReviews(), cloudGetSettings()]);
       return { app: 'lombre-store', version: 1, exportedAt: new Date().toISOString(), products, reviews, settings: settings || sanitizeSettings({}) };
@@ -909,6 +920,7 @@ const Store = (() => {
   }
 
   async function importData(payload) {
+    if (mode === 'error') throw unavailable();
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw fail('bad_file', 'Fichier de sauvegarde invalide.');
     const hasProducts = Array.isArray(payload.products);
     const hasReviews = Array.isArray(payload.reviews);
@@ -959,6 +971,7 @@ const Store = (() => {
   }
 
   async function resetData() {
+    if (mode === 'error') throw unavailable();
     if (mode === 'cloud') throw fail('cloud_reset', 'La réinitialisation de démonstration est désactivée en mode production.');
     const d = getDb();
     const snapshot = clone(d);
@@ -977,7 +990,7 @@ const Store = (() => {
   /* ------------------------------------------------------------------ */
 
   const api = {
-    mode: 'local',
+    mode: 'init',
     isCloud: false,
     cloudError: null,
     CATEGORIES: CATEGORIES.slice(),
@@ -986,58 +999,79 @@ const Store = (() => {
     async init() {
       cloudError = null;
       api.cloudError = null;
-      if (!isFileProtocol() && cloudConfigured()) {
-        try {
-          await cloudInit();
-          mode = 'cloud';
-          api.mode = 'cloud';
-          api.isCloud = true;
-          return api.mode;
-        } catch (err) {
-          cloudError = err && err.message ? err.message : String(err);
-          api.cloudError = cloudError;
-          if (sb && sb.auth && typeof sb.auth.stopAutoRefresh === 'function') {
-            try { sb.auth.stopAutoRefresh(); } catch (_) { /* ignore */ }
-          }
-          sb = null;
-          console.error('[L\'Ombre] Supabase indisponible ou incomplet, repli en mode démo local :', err);
-        }
+      let demoMode = false;
+      try { demoMode = window.LOMBRE_DEMO_MODE === true; } catch (_) { demoMode = false; }
+
+      // Démo autonome uniquement (demo.html) : stockage local volontaire.
+      if (demoMode) {
+        mode = 'local';
+        api.mode = 'local';
+        api.isCloud = false;
+        getDb();
+        await ensureLocalAdmin();
+        return api.mode;
       }
-      mode = 'local';
-      api.mode = 'local';
-      api.isCloud = false;
-      getDb();
-      await ensureLocalAdmin();
-      return api.mode;
+
+      // Site réel : Supabase obligatoire, aucun repli local.
+      if (!cloudConfigured()) {
+        cloudError = 'Supabase n\'est pas configuré (assets/js/config.js).';
+        api.cloudError = cloudError;
+        mode = 'error';
+        api.mode = 'error';
+        api.isCloud = false;
+        console.error('[L\'Ombre] ' + cloudError);
+        return api.mode;
+      }
+
+      try {
+        await cloudInit();
+        mode = 'cloud';
+        api.mode = 'cloud';
+        api.isCloud = true;
+        return api.mode;
+      } catch (err) {
+        cloudError = err && err.message ? err.message : String(err);
+        api.cloudError = cloudError;
+        if (sb && sb.auth && typeof sb.auth.stopAutoRefresh === 'function') {
+          try { sb.auth.stopAutoRefresh(); } catch (_) { /* ignore */ }
+        }
+        sb = null;
+        mode = 'error';
+        api.mode = 'error';
+        api.isCloud = false;
+        console.error('[L\'Ombre] Base en ligne indisponible :', err);
+        return api.mode;
+      }
     },
 
     getDefaults() {
       return { products: seedProducts(), reviews: seedReviews(), settings: seedSettings() };
     },
 
-    // Des données de démonstration existent-elles dans ce navigateur ?
-    // (utilisé pour proposer la publication vers Supabase après activation)
+    // D'anciennes données locales (d'avant Supabase) existent-elles dans ce
+    // navigateur ? Sert uniquement à proposer leur copie vers la base en ligne.
     hasLocalData() { return hasUnpublishedLocalData(); },
 
     onChange(cb) { changeListeners.add(cb); return () => changeListeners.delete(cb); },
     onAuthChange(cb) { authListeners.add(cb); return () => authListeners.delete(cb); },
     onAdminChange(cb) { adminListeners.add(cb); return () => adminListeners.delete(cb); },
 
-    getProducts() { return mode === 'cloud' ? cloudGetProducts() : localGetProducts(); },
-    saveProduct(data) { return mode === 'cloud' ? cloudSaveProduct(data) : localSaveProduct(data); },
-    deleteProduct(id) { return mode === 'cloud' ? cloudDeleteProduct(id) : localDeleteProduct(id); },
+    getProducts() { return choose(cloudGetProducts, localGetProducts); },
+    saveProduct(data) { return choose(() => cloudSaveProduct(data), () => localSaveProduct(data)); },
+    deleteProduct(id) { return choose(() => cloudDeleteProduct(id), () => localDeleteProduct(id)); },
 
-    getReviews() { return mode === 'cloud' ? cloudGetReviews() : localGetReviews(); },
-    saveReview(data) { return mode === 'cloud' ? cloudSaveReview(data) : localSaveReview(data); },
-    deleteReview(id) { return mode === 'cloud' ? cloudDeleteReview(id) : localDeleteReview(id); },
+    getReviews() { return choose(cloudGetReviews, localGetReviews); },
+    saveReview(data) { return choose(() => cloudSaveReview(data), () => localSaveReview(data)); },
+    deleteReview(id) { return choose(() => cloudDeleteReview(id), () => localDeleteReview(id)); },
 
     getSettings() {
+      if (mode === 'error') return Promise.reject(unavailable());
       if (mode === 'cloud') return cloudGetSettings().then(s => s || sanitizeSettings({}));
       return localGetSettings();
     },
-    saveSettings(partial) { return mode === 'cloud' ? cloudSaveSettings(partial) : localSaveSettings(partial); },
+    saveSettings(partial) { return choose(() => cloudSaveSettings(partial), () => localSaveSettings(partial)); },
 
-    uploadImage(file) { return mode === 'cloud' ? cloudUploadImage(file) : readImageAsDataUrl(file); },
+    uploadImage(file) { return choose(() => cloudUploadImage(file), () => readImageAsDataUrl(file)); },
 
     publishLocalData() {
       if (mode !== 'cloud') return Promise.reject(fail('not_cloud', 'Le mode partagé Supabase doit être actif pour publier les données locales.'));
@@ -1045,22 +1079,25 @@ const Store = (() => {
     },
 
     adminLogin(email, password) {
+      if (mode === 'error') return Promise.reject(unavailable());
       const run = mode === 'cloud' ? cloudAdminLogin(email, password) : localAdminLogin(email, password);
       return run.then(session => { emitAdmin(session); return session; });
     },
     adminLogout() {
+      if (mode === 'error') return Promise.reject(unavailable());
       const run = mode === 'cloud' ? cloudAdminLogout() : localAdminLogout();
       return run.then(() => { emitAdmin(null); });
     },
-    getAdminSession() { return mode === 'cloud' ? cloudGetAdminSession() : localGetAdminSession(); },
-    changeAdminPassword(current, next) { return mode === 'cloud' ? cloudChangeAdminPassword(current, next) : localChangeAdminPassword(current, next); },
+    getAdminSession() { return choose(cloudGetAdminSession, localGetAdminSession); },
+    changeAdminPassword(current, next) { return choose(() => cloudChangeAdminPassword(current, next), () => localChangeAdminPassword(current, next)); },
 
-    customerSignUp(email, password) { return mode === 'cloud' ? cloudCustomerSignUp(email, password) : localCustomerSignUp(email, password); },
-    customerSignIn(email, password) { return mode === 'cloud' ? cloudCustomerSignIn(email, password) : localCustomerSignIn(email, password); },
-    customerSignOut() { return mode === 'cloud' ? cloudCustomerSignOut() : localCustomerSignOut(); },
-    getCustomerSession() { return mode === 'cloud' ? cloudGetCustomerSession() : localGetCustomerSession(); },
+    customerSignUp(email, password) { return choose(() => cloudCustomerSignUp(email, password), () => localCustomerSignUp(email, password)); },
+    customerSignIn(email, password) { return choose(() => cloudCustomerSignIn(email, password), () => localCustomerSignIn(email, password)); },
+    customerSignOut() { return choose(cloudCustomerSignOut, localCustomerSignOut); },
+    getCustomerSession() { return choose(cloudGetCustomerSession, localGetCustomerSession); },
     signInWithProvider(provider) {
       if (mode === 'cloud') return cloudSignInWithProvider(provider);
+      if (mode === 'error') return Promise.reject(unavailable());
       return Promise.reject(fail('demo_provider', 'Disponible uniquement en production (Supabase).'));
     },
 

@@ -173,25 +173,13 @@ const Admin = (() => {
     const emailEl = el('adminUserEmail'); if (emailEl) emailEl.textContent = email;
     const initEl = el('adminUserInitial'); if (initEl) initEl.textContent = initialOf(email);
 
-    // Badge et bandeau de mode
+    // Badge de mode : le panneau admin ne s'ouvre que sur la base partagée.
     const badge = el('adminModeBadge'), modeText = el('adminModeText');
     if (badge) {
       badge.classList.toggle('cloud', Store.isCloud);
-      badge.title = Store.isCloud
-        ? 'Connecté à Supabase : les modifications sont visibles par tous les visiteurs.'
-        : 'Mode local : les modifications restent dans ce navigateur.';
+      badge.title = 'Connecté à Supabase : les modifications sont visibles par tous les visiteurs.';
     }
-    if (modeText) modeText.textContent = Store.isCloud ? 'En ligne · partagé' : 'Local · ce navigateur';
-    const modeNote = el('adminModeNote'), modeNoteDetail = el('adminModeNoteDetail');
-    if (modeNote) {
-      modeNote.hidden = Store.isCloud;
-      modeNote.title = Store.cloudError || '';
-    }
-    if (modeNoteDetail && !Store.isCloud) {
-      modeNoteDetail.textContent = Store.cloudError
-        ? 'Supabase est configuré mais la base n’est pas encore prête. Exécute supabase/setup.sql dans le projet Supabase, puis recharge la page.'
-        : 'Pour que tes modifications soient visibles par tous les visiteurs, active Supabase (guide : SUPABASE.md).';
-    }
+    if (modeText) modeText.textContent = Store.isCloud ? 'En ligne · partagé' : 'Indisponible';
     const localDataNote = el('adminLocalDataNote');
     if (localDataNote) localDataNote.hidden = !(Store.isCloud && Store.hasLocalData());
 
@@ -668,17 +656,13 @@ const Admin = (() => {
     const currentWrap = el('secCurrentWrap');
     if (currentWrap) currentWrap.hidden = cloud;
     const note = el('secPasswordNote');
-    if (note) note.textContent = cloud
-      ? 'En production, le mot de passe est géré par Supabase Auth (session sécurisée, jamais stockée dans le site).'
-      : 'Mode démo : le mot de passe est haché (SHA-256 + sel) et conservé uniquement dans ce navigateur.';
+    if (note) note.textContent = 'Le mot de passe est géré par Supabase Auth (session sécurisée, jamais stockée dans le site).';
     const hint = el('secModeHint');
-    if (hint) hint.textContent = cloud
-      ? 'Mode production actif : Supabase Auth identifie l’administrateur et les règles RLS limitent les écritures aux membres listés dans staff_members.'
-      : 'Mode démo local : les données restent dans ce navigateur. Pour une vraie protection multi-utilisateurs, configure Supabase (voir README.md).';
+    if (hint) hint.textContent = 'Base partagée active : Supabase Auth identifie l’administrateur et les règles RLS limitent les écritures aux membres listés dans staff_members.';
     const resetBtn = el('secReset');
     if (resetBtn) {
       resetBtn.disabled = cloud;
-      resetBtn.title = cloud ? 'Désactivé en mode production' : '';
+      resetBtn.title = cloud ? 'Désactivé : les données sont partagées en ligne' : '';
     }
     const publishBtn = el('secPublishLocal');
     if (publishBtn) publishBtn.hidden = !(cloud && Store.hasLocalData());
@@ -766,10 +750,10 @@ const Admin = (() => {
   }
 
   async function handlePublishLocal() {
-    if (!Store.isCloud) { notify('Le mode partagé Supabase doit être actif.', 'error'); return; }
+    if (!Store.isCloud) { notify('La base en ligne doit être active.', 'error'); return; }
     const ok = await askConfirm({
-      title: 'Publier les données de ce navigateur ?',
-      message: 'Les produits et avis enregistrés localement sur cet appareil seront ajoutés à Supabase (les doublons sont ignorés). Les réglages du site seront remplacés par ceux de ce navigateur.',
+      title: 'Copier les anciennes données locales vers la base en ligne ?',
+      message: 'Les produits et avis enregistrés dans ce navigateur avant Supabase seront ajoutés à la base partagée (les doublons sont ignorés). Les réglages du site seront remplacés par ceux de ce navigateur.',
       okText: 'Publier',
       danger: false
     });

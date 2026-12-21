@@ -1,18 +1,19 @@
 /* ==========================================================================
    L'OMBRE — CONFIGURATION
    --------------------------------------------------------------------------
-   MODE PARTAGÉ (Supabase) : le projet est renseigné ci-dessous. Les produits,
-   les avis et les réglages sont alors stockés dans la base Supabase : une
+   BASE PARTAGÉE (Supabase) : le projet est renseigné ci-dessous. Les produits,
+   les avis et les réglages sont stockés dans la base Supabase : une
    modification faite depuis l'admin est visible par TOUS les visiteurs, sur
    tous les navigateurs et tous les appareils.
 
-   Avant la première utilisation, exécute supabase/setup.sql dans le SQL Editor
-   du projet, puis crée le compte administrateur (voir SUPABASE.md).
+   Le site réel (index.html, hébergé ou ouvert en double-clic) utilise
+   TOUJOURS Supabase. Il n'existe aucun repli vers le stockage local du
+   navigateur : si la base est injoignable, un écran d'erreur s'affiche et
+   aucune modification n'est enregistrée localement.
 
-   MODE DÉMO LOCAL : quand le site est ouvert directement en file:// (double-clic
-   sur index.html ou demo.html), il reste volontairement en local pour fonctionner
-   hors ligne. Les données sont alors stockées dans le navigateur (localStorage)
-   et ne sont PAS partagées : c'est normal, et un bandeau le rappelle dans l'admin.
+   Seul demo.html (démo autonome hors ligne générée par tools/build_demo.py)
+   fonctionne en stockage local, avec son propre compte de démonstration
+   injecté uniquement dans ce fichier.
 
    La clé « publishable / anon » est publique par conception : la sécurité réelle
    est assurée côté serveur par les règles RLS + Supabase Auth.
@@ -22,12 +23,8 @@ window.LOMBRE_CONFIG = {
   supabaseUrl: "https://fyugbxlhqvdusfdptzvf.supabase.co",
   supabaseAnonKey: "sb_publishable_HzNCjCsb6B6pClNa_yENtA_fUJrc9NK",
 
-  // Compte administrateur du MODE DÉMO LOCAL uniquement (le mot de passe est
-  // haché dans le stockage local du navigateur, jamais conservé en clair).
-  // En mode Supabase, c'est le compte créé dans Authentication > Users qui
-  // fait foi, et son UID doit figurer dans la table staff_members.
-  demoAdmin: {
-    email: "bilelderradjipellegrin@gmail.com",
-    password: "Chi@2011_"
-  }
+  // Compte administrateur (côté Supabase Auth) : sert uniquement à afficher
+  // le bouton Admin et à router la connexion. Aucun mot de passe n'est stocké
+  // ici : seul le mot de passe du compte Supabase Auth fait foi.
+  ownerEmail: "bilelderradjipellegrin@gmail.com"
 };
