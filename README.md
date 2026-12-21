@@ -153,6 +153,11 @@ python3 tools/build_demo.py   # régénère demo.html avec les fichiers de produ
 Si seuls `index.html`, `assets/css/*` ou `assets/img/*` changent, seul
 `python3 tools/build_demo.py` est nécessaire.
 
+Après chaque déploiement, incrémente le paramètre `?v=...` des liens CSS/JS dans
+`index.html` (ex. `?v=20261222`) puis relance `build_demo.py` : cela force les
+navigateurs à recharger les nouveaux fichiers. GitHub Pages met en cache 10 minutes ;
+en cas de test immédiat, faire un rechargement forcé (`Ctrl+Maj+R`).
+
 `tools/build_demo.py` injecte le mode démo et le compte de démonstration **uniquement**
 dans `demo.html` généré.
 
