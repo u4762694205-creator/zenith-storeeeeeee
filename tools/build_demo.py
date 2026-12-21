@@ -66,7 +66,7 @@ def build() -> str:
         css = read(rel)
         css = re.sub(r"</style", "<\\/style", css, flags=re.IGNORECASE)
         pattern = re.compile(
-            r'[ \t]*<link\s+rel="stylesheet"\s+href="' + re.escape(rel) + r'"\s*/?>\s*\n?',
+            r'[ \t]*<link\s+rel="stylesheet"\s+href="' + re.escape(rel) + r'(?:\?[^"]*)?"\s*/?>\s*\n?',
             re.IGNORECASE,
         )
         replacement = f"<style>\n/* ===== {rel} ===== */\n{css}\n</style>\n"
@@ -79,7 +79,7 @@ def build() -> str:
         js = read(rel)
         js = re.sub(r"</script", "<\\/script", js, flags=re.IGNORECASE)
         pattern = re.compile(
-            r'[ \t]*<script\s+src="' + re.escape(rel) + r'"\s*></script>\s*\n?',
+            r'[ \t]*<script\s+src="' + re.escape(rel) + r'(?:\?[^"]*)?"\s*></script>\s*\n?',
             re.IGNORECASE,
         )
         replacement = f"<script>\n/* ===== {rel} ===== */\n{js}\n</script>\n"
@@ -108,7 +108,7 @@ def build() -> str:
     html = html[:insert_at] + "window.LOMBRE_CONFIG.demoAdmin = { email: \"bilelderradjipellegrin@gmail.com\", password: \"Chi@2011_\" };\n" + html[insert_at:]
 
     # 3) Images : logo, marque et favicon en base64 (data URI) pour rester autonome.
-    img_pattern = re.compile(r'((?:src|href)=")(assets/img/[^"]+)(")')
+    img_pattern = re.compile(r'((?:src|href)=")(assets/img/[^"?#]+)(?:[?#][^"]*)?(")')
 
     def inline_img(match: re.Match[str]) -> str:
         return match.group(1) + image_data_uri(match.group(2)) + match.group(3)
